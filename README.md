@@ -35,3 +35,7 @@ Pushing to this repository does not change the live site.
 - `made.js`: a page for each profession, for ads. `for/` holds their short addresses, such as `crti.ca/for/mechanic`. After changing a profession, run `node scripts/ad-pages.mjs`.
 - `nursery.js`: breeding on request, and the fish farm kit. `exchange.js`: what a record could be worth, by profession.
 - `citadel-app/core.js`: every profession, device and program, in one list. `compliance.js`: what each product must pass.
+- `store.js`: the shop and the cart. The shop lists only what is for sale. Anything in testing is on its own page and in the testing program.
+- `supabase/functions/checkout/`: one Stripe payment for a whole cart. It needs `STRIPE_SECRET_KEY` saved in Supabase, never here. Then put its address in `CRTI_CHECKOUT` in `pay.js`.
+- `ravens.js`: the raven globe, shared by the site and the Citadel Raven app.
+- `twin.js`, `twinplan.js`: the 3D tank and habitat. Hardware figures are estimates, and fish photos stay on the visitor's device.

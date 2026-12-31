@@ -14,6 +14,26 @@
     const sea = t.water === 'marine', eq = [it('heater', 'heater', [-.44, .5, -.36]), it('pump', 'pump', [.46, .62, -.1]), it('filter', 'filter', [-.18, .98, -.56]), it('light', 'light', [0, 1.3, 0], { size: 0 })];
     return [...eq, ...(sea ? [it('i1', 'rock', [-.24, .05, -.12], { size: 17 }), it('i2', 'keep', [.2, .05, -.2]), it('i3', 'branch', [-.32, .24, -.06]), it('i4', 'brain', [.02, .05, .16], { size: 11 }), it('i5', 'anemone', [-.1, .2, .04], { size: 13 }), it('i6', 'branch', [.38, .05, .16], { size: 10 }), it('i7', 'rock', [.36, .05, -.06], { size: 9 })] : [it('i1', 'rock', [-.2, .05, .06], { size: 9 }), it('i2', 'keep', [.22, .05, -.12]), it('i3', 'grass', [-.38, .05, -.24], { size: 22 }), it('i4', 'grass', [-.27, .05, -.3], { size: 18 }), it('i5', 'bush', [.4, .05, .05], { size: 16 }), it('i6', 'bush', [0, .05, -.3], { size: 13 }), it('i7', 'grass', [.06, .05, .26], { size: 6 })])];
   }
+  /* Estimates for each piece of hardware: what it does in an hour, what it draws, and its condition. Every one is worked out, not measured.
+     Heater: heat lost through the glass and surface at about 6 W per square metre per degree, against a 21 °C room. Pump and filter: 10 and 5 times the tank an hour.
+     Condition of a part that sends no signal comes from an example age against a typical life. Condition of a sensor comes from how steady its last day was. */
+  const AGE = { heater: [9, 36], pump: [14, 48], filter: [11, 60], light: [16, 60], dome: [4, 12], uvb: [7, 12] }, w1 = x => x < 10 ? x.toFixed(1) : String(Math.round(x));
+  const condition = (state, v, why) => { v = Math.round(Math.max(5, Math.min(98, state === 'bad' ? Math.min(v, 20) : state === 'off' ? 0 : state === 'warn' ? Math.min(v, 55) : v))); return { v, word: v >= 75 ? 'good' : v >= 45 ? 'watch it' : 'needs attention', why }; };
+  function hardware(p, dims, x = {}) {
+    const L = dims.w * dims.h * dims.d / 1000, area = 2 * (dims.w * dims.h + dims.d * dims.h) / 1e4 + dims.w * dims.d / 1e4, a = AGE[p.type], S = [], use = W => S.push(['Power now', w1(W) + ' W'], ['Energy a day', W * (x.hours || 24) < 100 ? w1(W * (x.hours || 24)) + ' Wh' : (W * (x.hours || 24) / 1000).toFixed(2) + ' kWh']);
+    if (/wand|probe/.test(p.type)) { const h = (p.hist || []).slice(-24).filter(Number.isFinite), r = p.range ? p.range[1] - p.range[0] : 1, j = h.length > 2 ? h.slice(1).reduce((s, v, i) => s + Math.abs(v - h[i]), 0) / (h.length - 1) / r : 0; S.push(['Readings an hour', '12'], ['Readings a day', '288']); use(.1); return { ...p, stats: S, cond: condition(p.state === 'off' ? 'off' : 'ok', 97 - j * 160, p.state === 'off' ? 'It has stopped reporting.' : 'From how steady its readings were over the last six hours. Calibration is not included.') }; }
+    if (p.type === 'cam') { S.push(['Pictures compared an hour', '720']); use(2.5); return { ...p, stats: S, cond: condition(p.state, 93, 'From the picture still arriving on time.') }; }
+    if (p.type === 'kit') { S.push(['Messages an hour', '60']); use(3); return { ...p, stats: S, cond: condition(p.state, 95, 'From every sensor reporting through it.') }; }
+    if (p.type === 'pad') { S.push(['Checks an hour', '3,600']); use(.05); return { ...p, stats: S, cond: condition(p.state === 'bad' ? 'ok' : p.state, 94, 'It is reporting. Wet or dry does not change its condition.') }; }
+    if (!a) return p; const age = condition(p.state, 100 - a[0] / a[1] * 70, `Example age: ${a[0]} months, of a typical ${a[1]}. With a real kit, you would enter the date you installed it.`);
+    if (p.type === 'heater') { const need = Math.max(0, 6 * area * ((x.temp || 25) - 21)), rated = Math.max(50, Math.ceil(L / 50) * 50), on = p.state === 'bad' ? 1 : Math.min(1, need / rated); S.push(['Size it would need', rated + ' W'], ['Time on in an hour', Math.round(on * 60) + ' minutes'], ['Heat added an hour', w1(rated * on) + ' Wh']); use(rated * on); }
+    if (p.type === 'pump') { S.push(['Water moved an hour', Math.round(L * 10 / 10) * 10 + ' L'], ['Whole tank', '10 times an hour']); use(Math.max(3, L * .04)); }
+    if (p.type === 'filter') { S.push(['Water cleaned an hour', Math.round(L * 5 / 10) * 10 + ' L'], ['Whole tank', '5 times an hour']); use(Math.max(3, L * .03)); }
+    if (p.type === 'light') { x.hours = 10; S.push(['Hours a day', '10']); use(L * .45); }
+    if (p.type === 'dome') { x.hours = 12; S.push(['Hours a day', '12'], ['Heat given an hour', (x.on === 0 ? 0 : 75) + ' Wh']); use(x.on === 0 ? 0 : 75); }
+    if (p.type === 'uvb') { x.hours = 12; S.push(['Hours a day', '12']); use(24); }
+    return { ...p, stats: S, cond: age };
+  }
   const SPOT = { clown: [-.1, .46, .08], tang: [.05, .55, 0], goby: [.2, .13, .28], gold: [0, .5, .02], neon: [0, .55, 0], pleco: [-.18, .13, .22] }, FEW = { neon: 7, clown: 2 };
   const f1 = x => x.toFixed(1), KIT = 'The kit is a design. Fit, waterproofing and battery life have not been tested.';
   /* a: {tank:{name,water,species,litres,twin}, hist, limits, alarms, forecast, scene, conn, names:id=>name, log:id=>[..]} */
@@ -23,9 +43,9 @@
     const S = (id, type, name, short, at, k, value, range, more) => ({ id, type, name, short, at, src: 'measured', value, hist: h(k), range, link: k, size: 1, ...more });
     const heatA = by('temp'), sal = say('sal', 'salf'), lev = say('level'), evap = !by('level') && by('salf') && n.level < -1;
     const parts = [
-      S('temp', 'probe', 'Temperature probe', 'Temperature', [.4, .52, -.38], 'temp', f1(n.temp) + ' °C', L.temp, { ...say('temp', 'probe'), pending: 'Accuracy target is ±0.2 °C. Not yet tested against a reference thermometer.' }),
-      S('sal', 'probe', 'Salinity probe', 'Salinity', [.32, .4, -.4], 'sal', f1(n.sal) + ' ppt', L.sal, { ...sal, pending: 'Drift in seawater is unknown. It needs a long soak test against a refractometer.' }),
-      S('ph', 'probe', 'pH probe', 'pH', [.24, .56, -.4], 'ph', gone ? undefined : n.ph.toFixed(2), sea ? [7.9, 8.4] : [6.5, 8], gone ? { state: 'off', value: 'No signal', text: 'The pH probe stopped reporting 2 hours ago.', act: 'Check its plug on the kit, then the cable. Treat pH as unknown until it reports again.', hist: h('ph').slice(0, -8) } : { ...say(), pending: 'pH probes need regular calibration. The interval has not been measured yet.' }),
+      S('temp', 'wand', 'Temperature probe', 'Temperature', [.4, .52, -.38], 'temp', f1(n.temp) + ' °C', L.temp, { ...say('temp', 'probe'), pending: 'Accuracy target is ±0.2 °C. Not yet tested against a reference thermometer.' }),
+      S('sal', 'wand', 'Salinity probe', 'Salinity', [.32, .5, -.4], 'sal', f1(n.sal) + ' ppt', L.sal, { ...sal, info: 'Drawn at 12 by 145 mm, the published size of a HYDROS salinity probe, so it sits where a real one would. The design is CRTI’s own.', pending: 'Drift in seawater is unknown. It needs a long soak test against a refractometer.' }),
+      S('ph', 'wand', 'pH probe', 'pH', [.24, .56, -.4], 'ph', gone ? undefined : n.ph.toFixed(2), sea ? [7.9, 8.4] : [6.5, 8], gone ? { state: 'off', value: 'No signal', text: 'The pH probe stopped reporting 2 hours ago.', act: 'Check its plug on the kit, then the cable. Treat pH as unknown until it reports again.', hist: h('ph').slice(0, -8) } : { ...say(), pending: 'pH probes need regular calibration. The interval has not been measured yet.' }),
       S('level', '', 'Water level', 'Water level', [-.42, .93 - drop / dims.h, .5], 'level', (n.level > 0 ? '+' : '') + f1(n.level) + ' cm', [-3, 3], { ...(evap ? { state: 'warn', text: `Water level is ${f1(drop)} cm down while salinity climbs.`, act: 'Evaporation is likely. Top off slowly with fresh water.' } : lev), info: drop > .5 ? `About ${f1(litresLost)} L has gone, estimated from your tank’s size.` : '', pending: 'Level sensing through glass has not been tested on real tanks.' }),
       { id: 'camera', type: 'cam', name: 'Camera and motion sensing', short: 'Activity', at: [.12, .9, -.47], size: 7, src: 'estimate', value: a.scene === 'still' ? 'Very low' : n.act === undefined ? 'Normal' : n.act < 60 ? 'Low' : 'Normal', hist: H[0].act === undefined ? null : H.map((x, i) => a.scene === 'still' && i > H.length - 25 ? 12 + (i % 3) * 3 : x.act), range: [60, 100], note: 'Worked out from movement in the picture, compared with this tank’s own usual day.', link: '',
         ...(a.scene === 'still' ? { state: 'warn', text: 'Much less movement than usual for 6 hours.', act: 'Look at your animals and test the water. Low movement has many causes, and this is not a diagnosis.' } : n.act < 60 ? { state: 'warn', text: 'Animals are moving less than usual.', act: 'Check the other alerts first, then look at your animals.' } : { state: 'ok', info: 'Pictures are meant to stay on the kit. Only the movement level is sent.' }), pending: 'What a camera can detect in fish is unproven. It has not been compared with a trained observer.' },
@@ -39,7 +59,7 @@
       }),
       ...(t.species || []).flatMap(s => Array.from({ length: (w.count || {})[s] ?? FEW[s] ?? 1 }, (_, i) => ({ id: 'fish-' + s + i, type: 'fish', species: s, name: a.names ? a.names(s) : s, at: SPOT[s] || [0, .5, 0], src: 'picture', state: 'ok', info: `Target water for this species: ${(a.temp && a.temp(s) || L.temp || []).join(' to ')} °C.`, log: a.log ? a.log(s) : [], link: 'animals', linkText: 'Animal records' })))
     ];
-    return { conn: a.conn || 'live', dims, drop, heat: hot, lit: a.lit ?? 1, leak: !!n.leak, parts, litres: volume(dims) };
+    return { conn: a.conn || 'live', dims, drop, heat: hot, lit: a.lit ?? 1, leak: !!n.leak, parts: parts.map(p => hardware(p, dims, { temp: L.temp ? (L.temp[0] + L.temp[1]) / 2 : 25 })), litres: volume(dims) };
   }
   /* a: {enc:{name,species,twin}, sp, last, feed, alarms, scene, conn, log} */
   function terra(a) {
@@ -62,7 +82,7 @@
       }),
       { id: 'animal', type: 'beast', species: s.id, name: e.name + ', ' + s.name, at, turn: warm ? .5 : -.5, size: { bearded: 42, leopard: 24, royal: 38, crested: 24, frog: 15 }[s.id] || 30, src: 'picture', state: 'ok', note: 'Drawn where this species would usually sit. DRACO does not track the animal.', info: `Needs a basking spot of ${s.bask[0]} to ${s.bask[1]} °C and a cool end of ${s.cool[0]} to ${s.cool[1]} °C.`, log: a.log ? a.log() : [], link: 'records', linkText: 'Open records' }
     ];
-    return { conn: a.conn || 'live', dims, drop: 0, heat: 0, lampOn: lampOn ? 1 : 0, warm: spot.at[0], lit: n.day ? (lampDead ? .75 : 1) : .35, leak: false, parts };
+    return { conn: a.conn || 'live', dims, drop: 0, heat: 0, lampOn: lampOn ? 1 : 0, warm: spot.at[0], lit: n.day ? (lampDead ? .75 : 1) : .35, leak: false, parts: parts.map(p => hardware(p, dims, { on: lampOn ? 1 : 0 })) };
   }
   /* Editing: every change returns a new layout and keeps things inside the glass. */
   const cap = v => Math.max(-.46, Math.min(.46, +v || 0));
@@ -74,5 +94,5 @@
     const V = kind === 'aqua' ? `<p class="s mut">Holds about ${volume(dims)} L when full to the rim.</p>` : '';
     return `<div class="tw-ed stack"><div class="tw-dm">${[['w', 'Width'], ['h', 'Height'], ['d', 'Depth']].map(([k, n]) => `<label>${n} (cm)<input type="number" inputmode="numeric" data-dim="${k}" value="${dims[k]}" min="15" max="400"></label>`).join('')}</div>${V}<details><summary>Move or remove items (${list.length})</summary>${list.filter(p => p.type !== 'light').map(p => `<fieldset><legend>${esc(p.name)}</legend>${[[0, 'Left to right', -.46, .46], [2, 'Back to front', -.46, .46], [1, 'Height', .03, 1]].map(([i, n, a, b]) => `<label>${n}<input type="range" data-mv="${esc(p.id)}" data-ax="${i}" min="${a}" max="${b}" step=".01" value="${p.at[i]}"></label>`).join('')}<button data-rmv="${esc(p.id)}">Remove</button></fieldset>`).join('')}</details><div><p class="s mut">Add to your miniature</p><div class="row">${(kind === 'aqua' ? ADD.aqua[water] : ADD.terra).map(t => `<button data-addi="${t}">${NAMES[t]}</button>`).join('')}</div></div></div>`;
   }
-  return { NAMES, ADD, items, dimsFor, volume, clean, aqua, terra, add, move, drop, editor };
+  return { hardware, NAMES, ADD, items, dimsFor, volume, clean, aqua, terra, add, move, drop, editor };
 });
