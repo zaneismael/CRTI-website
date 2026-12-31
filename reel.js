@@ -57,7 +57,7 @@ document.head.append(Object.assign(document.createElement('style'), { textConten
 .rl-s>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transform:scale(1.03);transition:transform 9s linear;filter:saturate(1.06) brightness(1.1)}
 .rl-s.on>img{transform:scale(1.1)}
 .rl-s::after{content:'';position:absolute;inset:0;background:linear-gradient(90deg,rgba(5,7,9,.9) 0 26%,rgba(5,7,9,.5) 58%,rgba(5,7,9,.12)),linear-gradient(0deg,rgba(5,7,9,.85),rgba(5,7,9,0) 58%)}
-#reel .rl-g{position:absolute;z-index:1;top:44px;bottom:-24px;right:max(3vw,calc(50% - 600px));width:min(52%,640px)}.rl-s:has(.rl-g){background:radial-gradient(70% 90% at 74% 46%,#1d2a33 0,#0b1015 60%,#07090b 100%)}.rl-s:has(.rl-g)::after{background:none}.rl-s:has(.rl-g) .rl-t{pointer-events:none}.rl-s:has(.rl-g) .rl-t>*{pointer-events:auto;max-width:min(34rem,44vw)}
+#reel .rl-g{position:absolute;z-index:1;top:44px;bottom:-24px;right:max(3vw,calc(50% - 600px));width:min(52%,640px)}#reel .rl-g,#reel .rl-g .armil{overflow:visible!important}.rl-s:has(.rl-g){background:radial-gradient(70% 90% at 74% 46%,#1d2a33 0,#0b1015 60%,#07090b 100%)}.rl-s:has(.rl-g)::after{background:none}.rl-s:has(.rl-g) .rl-t{pointer-events:none}.rl-s:has(.rl-g) .rl-t>*{pointer-events:auto;max-width:min(34rem,44vw)}
 .rl-app{display:flex;flex-wrap:wrap;gap:10px}.rl-app>span{display:grid;border:1px solid #4a525c;border-radius:10px;padding:6px 14px;background:#0008;color:#f1efe9;line-height:1.2}.rl-app small{font-size:12.5px;color:#b9bec5}.rl-app b{font-size:17px;font-weight:600}
 .rl-t{position:relative;z-index:1;width:min(1180px,100% - 136px);margin:0 auto;padding:0 0 clamp(26px,3.4vw,46px);max-width:none;display:grid;gap:9px;justify-items:start}
 .rl-t>*{max-width:34rem;margin:0}

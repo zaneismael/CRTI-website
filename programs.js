@@ -1,7 +1,7 @@
 /* The two CRTI research programs. Each belongs to a branch of zoology and uses one CRTI product as its field instrument. */
 window.PROGRAMS = {
   marine: {
-    name: 'Marine Biology Program', product: 'REMORA', link: 'remora', live: 'https://claude.ai/artifact/GP1wf7mYVnVYWosFeA9RPC', other: 'herp', store: 'program',
+    name: 'Marine Biology Program', product: 'REMORA', link: 'remora', live: 'apps/remora/index.html', other: 'herp', store: 'program',
     h1: 'The ocean’s next questions start in small tanks.', lead: 'The CRTI Marine Biology Program connects students, professors, laboratories and aquarium keepers around shared, open studies of water and animal behaviour. REMORA is its instrument.',
     kitTitle: 'REMORA is the program’s field instrument', kitText: 'Every person in the program works from the same picture of a tank. REMORA records the water, the animals and the notes together, so a class in one city can compare its tanks with a keeper in another.',
     kit: [['Your tank in 3D', 'Build it at its real size, free, before you own any hardware.', 'Works now'], ['Marine biologist mode', 'Projects, timed observations and data export for a thesis or class. It runs on simulated readings.', 'Works now, simulated'], ['Live water readings', 'Temperature, salinity, pH and water level, each with its calibration date.', 'Kit in development'], ['Cameras', 'Watch movement in the tank, or look closely at a small sample.', 'Kit in development']],
@@ -11,7 +11,7 @@ window.PROGRAMS = {
     sp: 'Ocellaris clownfish', see: 'Stayed within 5 cm of the anemone for 10 minutes.'
   },
   herp: {
-    name: 'Herpetology Program', product: 'DRACO', link: 'draco', live: 'https://claude.ai/artifact/L6GW4w2sksk2hztbQSfhoe', other: 'marine', store: 'herp',
+    name: 'Herpetology Program', product: 'DRACO', link: 'draco', live: 'apps/draco/index.html', other: 'marine', store: 'herp',
     h1: 'Reptiles hide what is wrong. Science can help us see it.', lead: 'Herpetology is the branch of zoology that studies reptiles and amphibians. The CRTI Herpetology Program connects its students, professors, laboratories, keepers and vets. DRACO is its instrument.',
     kitTitle: 'DRACO is the program’s field instrument', kitText: 'A reptile lives by its surroundings. DRACO records heat, humidity, UV and movement together, beside weight, feeding and shedding notes, so two habitats can be compared fairly.',
     kit: [['Your habitat in 3D', 'Build it at its real size, free, before you own any hardware.', 'Works now'], ['Animal records', 'Weight, feeding and shedding for each animal, checked against care ranges for its species.', 'Works now'], ['Live habitat readings', 'Basking spot, cool end, humidity and UV, each with its calibration date.', 'Kit in development'], ['Movement sensing', 'Built to notice slow, cold-blooded animals that ordinary motion sensors can miss.', 'Kit in development']],

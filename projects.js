@@ -7,7 +7,7 @@
   ];
   const P = [
     ['remora', 'REMORA for Fishkeepers', 'animals', 'Demo to try', 'Watches an aquarium’s water, and shows the tank as a live 3D model.', 'fishkeepers'],
-    ['corals', 'REMORA for Corals', 'animals', 'Demo to try', 'A reef planner, and care for every kind of coral.', '', { who: 'Reef keepers, coral growers and coral stores.', now: 'A Corals section runs inside the REMORA demonstration, on simulated readings.', fit: 'Keepers of the same corals could compare growth and water, if they choose to share. Links to shops for corals, food and substrate are shown as shops, not as advice.', app: ['Open the REMORA app', 'https://claude.ai/artifact/GP1wf7mYVnVYWosFeA9RPC'] }],
+    ['corals', 'REMORA for Corals', 'animals', 'Demo to try', 'A reef planner, and care for every kind of coral.', '', { who: 'Reef keepers, coral growers and coral stores.', now: 'A Corals section runs inside the REMORA demonstration, on simulated readings.', fit: 'Keepers of the same corals could compare growth and water, if they choose to share. Links to shops for corals, food and substrate are shown as shops, not as advice.', app: ['Open the REMORA app', 'apps/remora/index.html'] }],
     ['divers', 'REMORA DiveBot™', 'animals', 'Demo to try', 'Goggles and sensors that work as one, with an AI that reacts to live readings.', 'divers'],
     ['divereview', 'Dive Review', 'animals', 'Demo to try', 'Every number from a dive, and a choice about what to share.', 'dives'],
     ['navy', 'REMORA DiveBot™ DEEPWARD', 'animals', 'Research concept', 'Dive-team awareness for authorised units. No affiliation with any armed force.', 'navy'],
@@ -56,9 +56,9 @@
 (function () {
   'use strict';
   const APPS = {
-    remora: { n: 'REMORA™', web: 'https://claude.ai/artifact/GP1wf7mYVnVYWosFeA9RPC', ios: '', play: '', on: ['remora', 'fishkeepers', 'project-corals'] },
+    remora: { n: 'REMORA™', web: 'apps/remora/index.html', ios: '', play: '', on: ['remora', 'fishkeepers', 'project-corals'] },
     dive: { n: 'REMORA DiveBot™', web: 'https://claude.ai/artifact/CorUYH37Waxm5fi52eV7K4', ios: '', play: '', on: ['divers'] },
-    draco: { n: 'DRACO™', web: 'https://claude.ai/artifact/L6GW4w2sksk2hztbQSfhoe', ios: '', play: '', on: ['draco', 'marsh'] },
+    draco: { n: 'DRACO™', web: 'apps/draco/index.html', ios: '', play: '', on: ['draco', 'marsh'] },
     vault: { n: 'Raven Vault™', web: 'https://claude.ai/artifact/5WPD8t5n79dJTob262bwSw', ios: '', play: '', on: ['vault'] },
     stage: { n: 'RavenStage™', web: 'https://claude.ai/artifact/1dKEUCUnbcLwoTRVk9W42o', ios: '', play: '', on: ['project-cast'] }
   };

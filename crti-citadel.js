@@ -12,9 +12,9 @@
   const A = 'https://claude.ai/artifact/';
   /* open: anyone can open the link. Others open only for the owner until they are shared. */
   const PRODUCTS = {
-    remora: { name: 'REMORA', what: 'Aquatic and marine intelligence', color: '#45e3e6', url: A + 'GP1wf7mYVnVYWosFeA9RPC', open: true, chips: [['on', 'citadel'], ['net'], ['devices']], sim: true },
-    draco: { name: 'DRACO', what: 'Reptile and terrarium intelligence', color: '#7fbf95', url: A + 'L6GW4w2sksk2hztbQSfhoe', open: true, chips: [['on', 'citadel'], ['active'], ['net']], sim: true },
-    forge: { name: 'RavenForge', what: 'Private AI models you own', color: '#ff7a3d', url: A + '8FLmttBM9tMwKohXAXhUqN', open: true, chips: [['by', 'core'], ['safe', 'shield'], ['nexus']], note: 'forgeNote', noLink: true },
+    remora: { name: 'REMORA', what: 'Aquatic and marine intelligence', color: '#45e3e6', url: 'apps/remora/index.html', open: true, chips: [['on', 'citadel'], ['net'], ['devices']], sim: true },
+    draco: { name: 'DRACO', what: 'Reptile and terrarium intelligence', color: '#7fbf95', url: 'apps/draco/index.html', open: true, chips: [['on', 'citadel'], ['active'], ['net']], sim: true },
+    forge: { name: 'RavenForge', what: 'Private AI models you own', color: '#ff7a3d', url: 'apps/ravenforge/index.html', open: true, chips: [['by', 'core'], ['safe', 'shield'], ['nexus']], note: 'forgeNote', noLink: true },
     vault: { name: 'Raven Vault', what: 'Financial intelligence', color: '#c4a46b', url: A + '5WPD8t5n79dJTob262bwSw', chips: [['on', 'citadel'], ['safe', 'shield'], ['id']], note: 'vaultNote', noLink: true },
     hammurabi: { name: 'HAMMURABI OS', what: 'Legal intelligence', color: '#c0a568', url: A + 'ArN4NTUizySqcnTSyntXsg#hammurabi', open: true, chips: [['id'], ['safe', 'shield']], note: 'lawNote', noLink: true },
     crti: { name: 'CRTI', what: 'Corporate website', color: '#d9b477', url: A + 'ArN4NTUizySqcnTSyntXsg', chips: [['on', 'citadel']], noLink: true }
