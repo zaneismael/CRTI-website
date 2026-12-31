@@ -10,13 +10,13 @@ export const HTML = `<section class="rd-w rd-look" id="rd-look"><div class="in">
  <div class="rd-go" hidden>${[['story', 'Play the 30 metre dive'], ['down', 'Descend'], ['hold', 'Hold'], ['up', 'Ascend'], ['hard', 'Swim hard'], ['new', 'New dive']].map(([k, n]) => `<button type="button" data-lookdo="${k}">${n}</button>`).join('')}</div>
  <div class="in"><p class="rd-fine" style="margin-top:14px">Simulated readings. No goggles or panel have been built.</p></div></section>`;
 export function mountLook(root) {
-  const $ = (s) => root.querySelector(s), box = $('.rd-stagebox'), go = $('.rd-go'); let view = 'module', lit = true, hud = null, panel = null, timer = 0, dead = false, busy = false;
+  const $ = (s) => root.querySelector(s), box = $('.rd-stagebox'), go = $('.rd-go'); let view = 'module', lit = true, hud = null, panel = null, timer = 0, dead = false, busy = false, hello = null;
   const css = () => { if (!document.querySelector('link[href$="dive/panel.css"]')) { const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = 'dive/panel.css'; document.head.append(l); } };
   const clear = () => { clearInterval(timer); hud?.dispose(); panel?.dispose(); hud = panel = null; };
   const poster = () => { clear(); go.hidden = true; box.innerHTML = `<div class="rd-poster" style="background-image:url(img/abyss-${view}.webp)"><button type="button" class="gold" data-lookgo>Start the 30 metre dive</button></div>`; };
   const light = (x) => { lit = x; hud.show(x); const b = $('[data-lookoff]'); if (b) { b.textContent = x ? 'Turn display off' : 'Turn display on'; b.setAttribute('aria-pressed', !x); } };
   const story = () => { hud.set('tech'); hud.wake(); hud.order('down'); clearInterval(timer); timer = setInterval(() => { if (!hud) return clearInterval(timer); if (hud.sim.depth > 23.5) { clearInterval(timer); hud.effort(3); } }, 300); };
-  async function start() { if (busy) return; busy = true; css(); try { const { mountHud } = await import('./hud.js'); if (dead || view === 'panel') return; box.innerHTML = '<div></div>'; hud = mountHud(box.firstChild); hud.view(view); $('.hd-view').insertAdjacentHTML('beforeend', '<button type="button" class="rd-off" data-lookoff></button>'); light(true); go.hidden = false; story(); } catch (e) { console.warn(e); $('.rd-about').textContent = 'The demonstration could not load. Refresh the page to try again.'; } finally { busy = false; } }
+  async function start() { if (busy) return; busy = true; css(); try { const { mountHud } = await import('./hud.js'); if (dead || view === 'panel') return; box.innerHTML = '<div></div>'; hud = mountHud(box.firstChild); hud.view(view); if (hello) hud.feed(hello); $('.hd-view').insertAdjacentHTML('beforeend', '<button type="button" class="rd-off" data-lookoff></button>'); light(true); go.hidden = false; story(); } catch (e) { console.warn(e); $('.rd-about').textContent = 'The demonstration could not load. Refresh the page to try again.'; } finally { busy = false; } }
   async function strap() { clear(); css(); go.hidden = true; const { mountPanel } = await import('./panel.js'); if (dead || view !== 'panel') return; box.innerHTML = '<div class="rd-pnl"><div></div></div>'; // kept apart from the page's own button styles
     const shade = box.firstChild.firstChild.attachShadow({ mode: 'open' }); shade.innerHTML = '<link rel="stylesheet" href="dive/panel.css"><div></div>'; panel = mountPanel(shade.lastChild); }
   const DO = { story, down: () => hud.order('down'), hold: () => hud.order('hold'), up: () => hud.order('up'), hard: () => hud.effort(3), new: () => hud.wake() };
@@ -25,5 +25,5 @@ export function mountLook(root) {
     else if ('lookoff' in d) { if (hud) light(!lit); }
     else if ('lookgo' in d) start(); else if (d.lookdo && hud) { if (d.lookdo !== 'story') clearInterval(timer); DO[d.lookdo](); } };
   root.addEventListener('click', click);
-  return { dispose() { dead = true; clear(); root.removeEventListener('click', click); } };
+  return { feed(m) { if (!m || m.t === 'hello') hello = m; hud?.feed(m); }, dispose() { dead = true; clear(); root.removeEventListener('click', click); } };
 }

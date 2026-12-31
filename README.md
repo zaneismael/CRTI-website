@@ -2,8 +2,8 @@
 
 The website of Citadel Raven Technologies Inc. (CRTI). Private and confidential.
 
-This is an exact copy of the live site, version `1798670627-c09e`, last updated 30 December 2026:
-https://claude.ai/artifact/ArN4NTUizySqcnTSyntXsg
+The live site is https://claude.ai/artifact/ArN4NTUizySqcnTSyntXsg. The first upload here was an exact copy of its version `1798670627-c09e` (30 December 2026).
+The species detection below was added after that, and is **not on the live site yet**.
 
 ## Run it
 
@@ -12,6 +12,8 @@ There is no build step. The pages load modules, so open them through a local ser
 ```
 npx serve .
 ```
+
+`npm test` checks the detection rules. It needs Node 22.13 or newer.
 
 ## What needs Claude
 
@@ -22,6 +24,8 @@ Pushing to this repository does not change the live site.
 
 - `index.html`: the site. `redesign.js` and `redesign.css`: its current look.
 - `dive/`: REMORA for Divers. A concept: every reading and every species identification is simulated.
+- `dive/vision.js`: checks what a camera model reports and decides when a name may be shown. **No species model exists yet**, so the demo uses a pretend camera. The message format is at the top of the file.
+- `dive/hardware.js`: the connection to a test board. Open the site with `?bench#divers` to see the connect buttons. Bench use on dry land only.
 - `store.js`, `shop.js`, `payroom.js`: the store.
 - `img/`, `art/`, `tex/`: pictures and textures.
 
