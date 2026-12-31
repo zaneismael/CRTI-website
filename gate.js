@@ -1,11 +1,10 @@
-/* gate.js — The Citadel opens here. Any "Join The Citadel" button, and the Citadel Raven mark on every page, opens the raven globe over the page.
-   The Citadel Raven sits on the crown of the globe and every raven flies back to it. People, places and matches are invented until real members join.
-   Uses RAVENS (the globe), JOINNET.ST (niches and example matches) and PLUS.JOIN (the form). */
+/* gate.js — The Citadel opens here. Any "Join The Citadel" button, and the Citadel Raven mark on every page, opens the living citadel over the page.
+   The great raven sits on the keep and every raven flies back to it. People, places and matches are invented until real members join.
+   Uses CITNET (the citadel), JOINNET.ST (niches and example matches) and PLUS.JOIN (the form). */
 (() => {
 'use strict';
 const calm = matchMedia('(prefers-reduced-motion:reduce)').matches, MARK = 'img/citadel-raven.svg';
 
-const { mount, WORLD } = window.RAVENS;
 
 /* ---------- the pop-up ---------- */
 const CITY = { 'Lisbon': [-9.1, 38.7], 'Toronto': [-79.4, 43.7], 'Osaka': [135.5, 34.7], 'Phoenix': [-112, 33.4], 'Cape Town': [18.4, -33.9], 'Vienna': [16.4, 48.2], 'Halifax': [-63.6, 44.6], 'Vancouver': [-123.1, 49.3], 'Bergen': [5.3, 60.4], 'Amman': [36, 31.9], 'Lexington': [-84.5, 38], 'Utrecht': [5.1, 52.1], 'Portugal': [-8.2, 39.6], 'Japan': [138, 36.2], 'South Africa': [24, -29], 'São Paulo': [-46.6, -23.6], 'Munich': [11.6, 48.1], 'Boston': [-71.1, 42.4], 'Nine countries': [78, 21], 'South Korea': [127.8, 36.5], 'Edinburgh': [-3.2, 55.9], 'Ottawa': [-75.7, 45.4], 'Hamilton': [-79.9, 43.2], 'Mississauga': [-79.6, 43.6], 'Milan': [9.2, 45.5], 'Manila': [121, 14.6], 'Penang': [100.3, 5.4], 'Rotterdam': [4.5, 51.9], 'Calgary': [-114.1, 51], 'Dahab': [34.5, 28.5], 'Cozumel': [-86.9, 20.5] };
@@ -36,7 +35,7 @@ function pick(i) {
 }
 const more = () => { let k = 0; const go = () => { if (!D.open || me < 0) return; R.add(['m0', 'm1', 'm2', 'you'][k % 4], k % 8 > 3); k++; later(go, 1100); }; go(); };
 const pulse = () => { R.mark.classList.remove('hit'); void R.mark.offsetWidth; R.mark.classList.add('hit'); };
-const reset = () => { stopAll(); me = -1; info = 0; R.clear(); R.set(WORLD, null); R.idle(true); draw(); };
+const reset = () => { stopAll(); me = -1; info = 0; R.clear(); R.set([], null); R.idle(true); draw(); };
 function make() {
   D = document.createElement('dialog'); D.className = 'gt'; D.setAttribute('aria-labelledby', 'gt-h');
   D.innerHTML = '<div class="gt-g"></div><div class="gt-p"></div><button type="button" class="gt-x" data-gt="x" aria-label="Close The Citadel">Close</button>'; document.body.append(D); 
@@ -50,7 +49,7 @@ function make() {
 }
 function open(i = -1) {
   if (!D) make(); if (D.open) return; D.showModal(); document.documentElement.classList.add('gt-on');
-  if (!R) { R = mount($('.gt-g'), { places: WORLD, onPick() {} }); R.mark.addEventListener('click', () => { stopAll(); me = -1; info = 1; R.clear(); R.set(WORLD, null); pulse(); R.idle(true); draw('[data-gt=join]'); }); }
+  if (!R) { R = window.CITNET.mount($('.gt-g')); R.mark.addEventListener('click', () => { stopAll(); me = -1; info = 1; R.clear(); R.set([], null); pulse(); R.idle(true); draw('[data-gt=join]'); }); }
   i < 0 ? (reset(), $('.gt-c button').focus({ preventScroll: true })) : pick(i);
 }
 /* from the globe to the form, already filled in with who they said they are */
@@ -86,5 +85,5 @@ dialog.gt[open]{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(340px,
 @media(max-width:860px){dialog.gt[open]{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,46dvh) minmax(0,1fr)}.gt-g{height:46dvh}.gt-p{align-self:stretch;max-height:none;padding:14px 18px 24px;gap:12px}.gt h2{font-size:26px}.gt-mark,.pro .gt-mark{width:56px;height:56px;padding:4px}.gt .gt-a{min-height:0}.gt .gt-a:empty{display:none}.gt-r{position:sticky;bottom:-24px;margin:0 -18px;padding:12px 18px;background:#080b0f}.gt-seal span{display:none}.pro .gt-seal,.gt-seal{padding:5px;inset-inline-end:12px;bottom:12px}}
 @media(max-height:760px) and (min-width:861px){.gt-p{gap:12px;padding-top:66px}}
 @media(prefers-reduced-motion:reduce){dialog.gt[open],.gt[open] .gt-g,.gt-mark.hit{animation:none}}` }));
-window.GATE = { open, mount, WORLD };
+window.GATE = { open };
 })();

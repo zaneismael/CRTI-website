@@ -1,7 +1,7 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" role="img" aria-label="Citadel Raven mark: a raven's head over a battlement, inside a ring">
-<defs><linearGradient id="cr" x1="0" y1="0" x2=".35" y2="1"><stop offset="0" stop-color="#f6ddb0"/><stop offset=".5" stop-color="#d9b477"/><stop offset="1" stop-color="#a47a42"/></linearGradient></defs>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" role="img" aria-label="Citadel Raven mark: a raven's head over a citadel, inside a ring">
+<defs><linearGradient id="cr" x1="0" y1="0" x2=".35" y2="1"><stop offset="0" stop-color="#fbe6bd"/><stop offset=".5" stop-color="#deb673"/><stop offset="1" stop-color="#a47a42"/></linearGradient></defs>
 <g fill="url(#cr)" fill-rule="evenodd">
-<path d="M60 4a56 56 0 1 0 .01 0ZM60 11.5a48.5 48.5 0 1 1-.01 0Z"/>
-<path d="M34 69c-5.5-10-3-23 7-29 10.5-6.5 23-4 30 5l2 3 24 6.5v4L73 65l-2.5 3.5c-5 6-12 9-20 8.5l-7.5-.5c-4-1.5-7-3.5-9-7.5ZM67.5 48.5a4 4 0 1 0 .01 0Z"/>
-<path d="M32 90h56v7H32zM34.5 81h7.5v7h-7.5zm11.5 0h7.5v7H46zm11.5 0H65v7h-7.5zm11.5 0h7.5v7H69zm11.5 0H88v7h-7.5z"/>
+<path d="M60 4a56 56 0 1 0 .01 0ZM60 9.500a50.500 50.500 0 1 1-.01 0Z"/>
+<g transform="translate(-9.500 -8.500) scale(1.04)"><path d="M31 80C26 67 28 51 40.500 42.500C51 35.800 64 36.300 72.500 43.500C85 43 97 49 105 60.500C106 62.800 105.700 64.800 104.300 66C99 61.800 91 59.300 79.500 59L77.800 61.600C86 61.300 92.500 62.600 97.500 65.700C91.500 68.300 83 68.500 75.500 67.200C74.500 71 75 74.500 77.500 78.500C73.500 77.500 71 76 69.200 74C69 77.500 69.800 80.500 71.500 83.500C67 82 64 79.500 62.300 76.800C61.500 80 61.600 82.500 62.500 85.500C58 83.500 55.500 81 54 78C52.500 81 52 83.500 52.300 86C48 84 46 81.500 45 79C43 81 42 83 41.500 85.500C36.500 84.500 33 83 31 80ZM66.500 47.300a2.700 2.700 0 1 0 .01 0Z"/></g>
+<path d="M29 100V88h4v3h3v-3h4v3h3v-3h3.500v12ZM73.500 100V88H77v3h3v-3h4v3h3v-3h4v12ZM49 100V83.500h4v3h3.500v-3h7v3H67v-3h4V100h-7v-5a4 4 0 0 0-8 0v5Z"/>
 </g></svg>

@@ -53,7 +53,7 @@ const V = {
 };
 const TABS = [['home', 'Account'], ['day', 'My day'], ['kit', 'Devices'], ['sell', 'Sell'], ['people', 'Citadel'], ['me', 'Data']];
 /* the same raven globe as the website, from the same file */
-let G = null; const globe = () => { const e = $('gl'); if (G) { G.idle(false); G = null; } if (!e) return; if (!window.RAVENS) { e.remove(); return; } try { G = RAVENS.mount(e, { places: RAVENS.WORLD, base: '../' }); G.idle(true); G.mark.setAttribute('aria-label', 'Citadel Raven'); G.mark.onclick = () => { if (tab !== 'people' && s.niches.length) { tab = 'people'; draw(1); } }; } catch { e.remove(); } };
+let G = null; const globe = () => { const e = $('gl'); if (G) { G.idle(false); G = null; } if (!e) return; if (!window.CITNET) { e.remove(); return; } try { G = CITNET.mount(e, { base: '../' }); G.idle(true); G.mark.setAttribute('aria-label', 'Citadel Raven'); G.mark.onclick = () => { if (tab !== 'people' && s.niches.length) { tab = 'people'; draw(1); } }; } catch { e.remove(); } };
 function draw(top) { const j = tab !== 'raven' && (!s.niches.length || tab === 'join'); main.innerHTML = V[j ? 'join' : tab](); $('nav').innerHTML = j || !s.niches.length ? '' : TABS.map(x => `<button type="button" data-a="tab:${x[0]}" ${x[0] === tab ? 'aria-current="page"' : ''}>${x[1]}</button>`).join(''); globe(); if (top) { main.scrollTop = 0; main.focus({ preventScroll: true }); } }
 document.addEventListener('click', e => {
   const b = e.target.closest('[data-a]'); if (!b) return; const [a, v, w] = b.dataset.a.split(':'); if (a !== 'wipe') delete s.sure;
