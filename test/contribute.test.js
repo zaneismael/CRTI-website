@@ -15,7 +15,7 @@ test('every gate is listed once, and points to a real niche', () => {
   for (const k of Object.values(G.NICHE)) assert.ok(box.CITCORE.NICHES.some(n => n.id === k), k);
 });
 test('device prices match the store, dive gear is never on sale, and every niche has an account', () => {
-  const b = { document: { createElement: () => ({}), head: { append() {} }, getElementById: () => null }, localStorage: { getItem: () => null }, CRTI_PAY: {} }; b.window = b; vm.createContext(b); vm.runInContext(read('citadel-app/core.js'), b); vm.runInContext(read('store.js'), b);
+  const b = { document: { createElement: () => ({}), head: { append() {} }, getElementById: () => null, addEventListener() {} }, localStorage: { getItem: () => null }, CRTI_PAY: {} }; b.window = b; vm.createContext(b); vm.runInContext(read('citadel-app/core.js'), b); vm.runInContext(read('store.js'), b);
   for (const [k, d] of Object.entries(b.CITCORE.DEVICES)) { assert.equal(d.price, b.STORE.P[k].p, k); assert.equal(d.when, b.STORE.P[k].t, k); assert.equal(!!b.STORE.P[k].order, d.sale, k); if (b.STORE.P[k].g === 'dive') assert.equal(d.sale, false); }
   for (const n of b.CITCORE.NICHES) assert.notEqual(b.CITCORE.account(n.id).title, 'Member', n.id);
 });

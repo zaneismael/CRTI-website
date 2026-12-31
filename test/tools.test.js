@@ -1,7 +1,7 @@
 // The profession tools must work, stay honest, and every item with a price must have a place for its payment link.
 import test from 'node:test'; import assert from 'node:assert/strict'; import fs from 'node:fs'; import vm from 'node:vm';
 const read = f => fs.readFileSync(new URL('../' + f, import.meta.url), 'utf8');
-const b = { document: { createElement: () => ({}), head: { append() {} }, getElementById: () => null, querySelectorAll: () => [], querySelector: () => null }, localStorage: { getItem: () => null }, addEventListener() {}, URL, console, setTimeout, clearTimeout }; b.window = b; vm.createContext(b);
+const b = { document: { createElement: () => ({}), head: { append() {} }, getElementById: () => null, querySelectorAll: () => [], querySelector: () => null, addEventListener() {} }, localStorage: { getItem: () => null }, addEventListener() {}, URL, console, setTimeout, clearTimeout }; b.window = b; vm.createContext(b);
 for (const f of ['pay.js', 'citadel-app/core.js', 'store.js', 'tools.js', 'compliance.js']) vm.runInContext(read(f), b);
 test('every item with a price has a slot in pay.js, and only Stripe links fit', () => {
   for (const [i, x] of Object.entries(b.STORE.P)) if (!x.quote && !x.gone && !x.soon && x.p && x.p < 45000 && (!x.pre || x.order)) assert.ok(i in b.CRTI_PAY, i);
