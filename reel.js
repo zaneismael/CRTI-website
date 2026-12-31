@@ -1,0 +1,92 @@
+/* reel.js — the homepage project slideshow. Citadel Raven first, every other project after it. */
+const S = [
+  { i: 'citadel-raven.svg', k: 'The app everything joins', n: 'Citadel Raven', s: 'One app for your instruments, your records and your network.', p: 'Raven reads your hardware live and answers in plain words. The Citadel carries only what you choose to share. Both live in one app.', go: '#join', b: 'Join The Citadel', d: ['#membership', 'See what membership gives'], c: 'svg' },
+  { i: 'citadel.jpg', k: 'The network', n: 'The Citadel', s: 'A closed network where what you add comes back to you.', p: 'Keepers, divers, vets, breeders, lawyers and researchers. Matched by what they actually know, not by who pays the most.', go: '#citadel', b: 'See The Citadel', d: ['#join', 'Watch a match happen'] },
+  { i: 'forge-raven.webp', k: 'The assistant', n: 'Raven', s: 'An AI that reads sensors, not just text.', p: 'It watches every reading at once, weighs them against each other, and says what changed and what to do about it. On Claude, by Anthropic, to begin with.', go: '#forge', b: 'See RavenForge', d: ['#remora', 'Move a sensor and watch it react'] },
+  { i: 'tank-room.webp', k: 'Aquatics', n: 'REMORA', s: 'Your water, down to what you cannot see.', p: 'Sensor kits for home tanks, shops and breeders, with a live 3D twin of your own aquarium.', go: '#remora', b: 'See REMORA', d: ['#tank', 'Open the live tank'] },
+  { i: 'colossus.webp', k: 'Early concept', n: 'REMORA Colossus', s: 'For aquariums the size of a building.', p: 'Desktop software and a digital twin that sit on top of the control systems a public aquarium already runs. Nothing is replaced.', go: '#colossus', b: 'See Colossus', d: ['#desktop', 'Open the desktop demo'] },
+  { i: 'db-hero.webp', k: 'Diving', n: 'REMORA DiveBot', s: 'A voice in the water that knows your numbers.', p: 'Sensors that clip onto the gear you already own, goggles that show what matters, and a review of every dive afterwards.', go: '#divers', b: 'See DiveBot', d: ['#dives', 'Read a dive back'] },
+  { i: 'dw-hero.webp', k: 'For authorised units', n: 'DiveBot DEEPWARD', s: 'Bring every diver home.', p: 'Every worn sensor on one network, one AI reading all of it, and one screen where the supervisor sees every diver at once.', go: '#navy', b: 'See DEEPWARD', d: ['#defence', 'Request a briefing'] },
+  { i: 'marsh-hero.webp', k: 'Reptiles and amphibians', n: 'DRACO', s: 'Heat, light and water, watched all night.', p: 'For dry habitats and for marshes, with a 3D twin of the enclosure and an AI that knows when a lamp has gone out.', go: '#draco', b: 'See DRACO', d: ['#marsh', 'Open DRACO Marsh in 3D'] },
+  { i: 'spora.webp', k: 'Research', n: 'The Culture Kit', s: 'A petri dish that watches itself, and a microscope that looks with you.', p: 'Hour by hour imaging, growth measured for you, and a record of every session. Both run on Citadel Raven.', go: '#spora', b: 'See the kit', d: ['#shop', 'Buy it in the Shop'] },
+  { i: 'demo-stage.webp', k: 'Studios', n: 'RavenStage', s: 'Auditions, read fairly.', p: 'Our studio arm, where performers are matched to parts by the work and not by the contact list.', go: '#project-cast', b: 'See RavenStage' },
+  { i: 'realm.webp', k: 'In demonstration', n: 'Raven Vault', s: 'Money, explained before it moves.', p: 'A demonstration of what a bank app looks like when an assistant has to justify every number it shows you.', go: '#vault', b: 'See Raven Vault' }
+];
+const E = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+let at = 0, timer = null, held = 0;
+const slide = (s, i) => `<article class="rl-s${i ? '' : ' on'}" data-rl-s="${i}" ${i ? 'aria-hidden="true"' : ''}>
+<img src="img/${s.i}" alt="" loading="${i < 2 ? 'eager' : 'lazy'}" class="${s.c === 'svg' ? 'mark' : ''}">
+<div class="rl-t"><span class="rl-k">${E(s.k)}</span><h3>${E(s.n)}</h3><p class="rl-l">${E(s.s)}</p><p class="rl-p">${E(s.p)}</p>
+<span class="rl-r"><a class="btn go" href="${s.go}">${E(s.b)}</a>${s.d ? `<a class="btn" href="${s.d[0]}">${E(s.d[1])}</a>` : ''}</span></div></article>`;
+
+const html = () => `<section class="rl" id="reel" aria-roledescription="carousel" aria-label="CRTI projects">
+<div class="w rl-h"><h2>What we are building</h2><p class="mut">Eleven projects, one network. Open any of them.</p></div>
+<div class="rl-f">${S.map(slide).join('')}
+<button type="button" class="rl-n" data-rl="-1" aria-label="Previous project">&#8249;</button>
+<button type="button" class="rl-n rl-x" data-rl="1" aria-label="Next project">&#8250;</button></div>
+<div class="w rl-d" role="tablist" aria-label="Choose a project">${S.map((s, i) => `<button type="button" role="tab" data-rl-g="${i}" aria-selected="${!i}" aria-label="${E(s.n)}"><i></i><span>${E(s.n)}</span></button>`).join('')}</div>
+<p class="w s mut rl-m">Pictures are computer-made. Every project is still in development.</p></section>`;
+
+const show = (n, root) => {
+  const ss = root.querySelectorAll('[data-rl-s]'), gs = root.querySelectorAll('[data-rl-g]');
+  if (!ss.length) return; at = (n + ss.length) % ss.length;
+  ss.forEach((el, i) => { el.classList.toggle('on', i === at); el.toggleAttribute('aria-hidden', i !== at); });
+  gs.forEach((el, i) => { el.setAttribute('aria-selected', i === at); el.scrollIntoView({ block: 'nearest', inline: 'nearest', behavior: 'smooth' }); });
+};
+const stop = () => { clearInterval(timer); timer = null; };
+const play = root => { stop(); if (held || matchMedia('(prefers-reduced-motion: reduce)').matches) return; timer = setInterval(() => show(at + 1, root), 7000); };
+
+const after = () => {
+  const root = document.getElementById('reel'); if (!root) return; at = 0; held = 0;
+  root.addEventListener('click', e => { const n = e.target.closest('[data-rl]'), g = e.target.closest('[data-rl-g]'); if (!n && !g) return; show(g ? +g.dataset.rlG : at + (+n.dataset.rl), root); held = 1; stop(); });
+  root.addEventListener('keydown', e => { if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return; show(at + (e.key === 'ArrowLeft' ? -1 : 1), root); held = 1; stop(); });
+  root.addEventListener('pointerenter', () => stop()); root.addEventListener('focusin', () => stop());
+  root.addEventListener('pointerleave', () => play(root)); root.addEventListener('focusout', () => play(root));
+  let x = 0; const f = root.querySelector('.rl-f');
+  f.addEventListener('pointerdown', e => { x = e.clientX; });
+  f.addEventListener('pointerup', e => { const d = e.clientX - x; if (Math.abs(d) > 46) { show(at + (d < 0 ? 1 : -1), root); held = 1; stop(); } });
+  const io = new IntersectionObserver(es => es.forEach(en => en.isIntersecting ? play(root) : stop()), { threshold: 0.25 });
+  io.observe(root); play(root);
+};
+document.head.append(Object.assign(document.createElement('style'), { textContent: `
+.rl{padding:clamp(26px,3vw,46px) 0 clamp(20px,2.4vw,34px)}
+.rl-h h2{margin:0 0 4px;font-size:clamp(26px,3vw,38px)}.rl-h p{margin:0 0 18px}
+.rl-f{position:relative;isolation:isolate;height:clamp(390px,46vw,560px);border-top:1px solid #2a2f36;border-bottom:1px solid #2a2f36;background:#07090b;overflow:hidden;touch-action:pan-y}
+.rl-s{position:absolute;inset:0;opacity:0;visibility:hidden;transition:opacity .75s ease;display:grid;align-items:end}
+.rl-s.on{opacity:1;visibility:visible}
+.rl-s>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transform:scale(1.03);transition:transform 9s linear;filter:saturate(1.06) brightness(1.1)}
+.rl-s.on>img{transform:scale(1.1)}
+.rl-s:has(img.mark){background:radial-gradient(120% 90% at 78% 42%,#1b2027 0,#0a0d11 58%,#07090b 100%)}
+.rl-s>img.mark{position:absolute;z-index:1;inset:auto 7% 50% auto;width:min(30%,300px);height:auto;transform:translateY(50%);object-fit:contain;filter:drop-shadow(0 18px 50px rgba(214,175,106,.3));animation:rlm 9s ease-in-out infinite}
+.rl-s.on>img.mark{transform:translateY(50%)}
+@keyframes rlm{0%,100%{transform:translateY(calc(50% - 6px))}50%{transform:translateY(calc(50% + 6px))}}
+.rl-s:has(img.mark)::after{background:linear-gradient(90deg,rgba(5,7,9,.92) 0 42%,rgba(5,7,9,.2) 78%,rgba(5,7,9,0)),linear-gradient(0deg,rgba(5,7,9,.9),rgba(5,7,9,0) 60%)}
+.rl-s::after{content:'';position:absolute;inset:0;background:linear-gradient(90deg,rgba(5,7,9,.9) 0 26%,rgba(5,7,9,.5) 58%,rgba(5,7,9,.12)),linear-gradient(0deg,rgba(5,7,9,.85),rgba(5,7,9,0) 58%)}
+.rl-t{position:relative;z-index:1;width:min(1180px,100% - 48px);margin:0 auto;padding:0 0 clamp(26px,3.4vw,46px);max-width:none;display:grid;gap:9px;justify-items:start}
+.rl-t>*{max-width:34rem;margin:0}
+.rl-k{font-size:13px;letter-spacing:.14em;text-transform:uppercase;color:#d6af6a}
+.rl-t h3{font-size:clamp(30px,4.6vw,56px);line-height:1.02;letter-spacing:-.01em}
+.rl-l{font-size:clamp(17px,1.7vw,21px);color:#f1efe9}
+.rl-p{color:#b9bec5;font-size:16px;line-height:1.45}
+.rl-r{display:flex;flex-wrap:wrap;gap:10px;margin-top:6px}
+.rl-n{position:absolute;z-index:2;top:50%;transform:translateY(-50%);left:10px;width:44px;height:44px;border-radius:50%;border:1px solid #4a525c;background:rgba(8,10,13,.6);color:#f0eadc;font-size:24px;line-height:1;cursor:pointer;backdrop-filter:blur(3px)}
+.rl-n:hover{border-color:#d6af6a;background:rgba(8,10,13,.85)}.rl-x{left:auto;right:10px}
+.rl-d{display:flex;gap:7px;overflow-x:auto;scrollbar-width:none;margin-top:14px;padding-bottom:2px}
+.rl-d::-webkit-scrollbar{display:none}
+.rl-d button{flex:none;display:inline-flex;align-items:center;gap:8px;border:1px solid #333a42;background:#0d1013;color:#aeb4bb;border-radius:999px;padding:7px 14px;font:inherit;font-size:14px;cursor:pointer;white-space:nowrap;transition:border-color .2s,color .2s}
+.rl-d button i{width:6px;height:6px;border-radius:50%;background:#4b545d;transition:background .2s}
+.rl-d button[aria-selected="true"]{color:#f4efe4;border-color:#a67c43}
+.rl-d button[aria-selected="true"] i{background:#d6af6a}
+.rl-m{margin-top:10px}
+@media(max-width:700px){
+.rl-s>img.mark{inset:7% 50% auto auto;width:min(44%,190px);transform:translateX(50%);animation:none}.rl-s.on>img.mark{transform:translateX(50%)}
+.rl-f{height:clamp(440px,118vw,560px)}
+.rl-t{width:calc(100% - 32px);padding-bottom:22px}
+.rl-s::after{background:linear-gradient(0deg,rgba(5,7,9,.95) 0 46%,rgba(5,7,9,.25) 86%)}
+.rl-p{display:none}
+.rl-n{display:none}
+.rl-r .btn{flex:1 1 auto;text-align:center}
+}
+@media(prefers-reduced-motion:reduce){.rl-s,.rl-s>img{transition:none;animation:none}.rl-s.on>img{transform:scale(1.03)}.rl-s.on>img.mark{transform:translateY(50%)}}
+` }));
+window.REEL = { html, after };

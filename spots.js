@@ -18,9 +18,12 @@ const CO = {
   ysi: ['YSI', 'https://www.ysi.com/', 'r', 'Water quality instruments'],
   loligo: ['Loligo Systems', 'https://loligosystems.com/', 'r', 'Fish respirometry chambers and swim tunnels'],
   biomark: ['Biomark', 'https://www.biomark.com/', 'r', 'PIT tags and readers for fish and wildlife'],
-  solarm: ['Solarmeter', 'https://www.solarmeter.com/', 'h', 'UV index meters, including one for reptiles']
+  solarm: ['Solarmeter', 'https://www.solarmeter.com/', 'h', 'UV index meters, including one for reptiles'],
+  petsmart: ['PetSmart', 'https://www.petsmart.ca/', 'k', 'Pet retail chain in Canada and the United States']
 };
 const LIST = [
+  ['petsmart', 'Setting up the rest of the room?', 'PetSmart sells tanks, stands, food and habitat equipment in store and online.'],
+  ['petsmart', 'Picking up supplies this week?', 'PetSmart has aquarium and reptile sections in most Canadian stores.'],
   ['fluval', 'Setting up a first aquarium?', 'Fluval makes products for people who keep fish at home.'],
   ['fluval', 'Shop the Canadian site', 'Fluval has a Canadian site in English and French.'],
   ['fluval', 'Upgrading the tank you have?', 'See what Fluval offers for home aquariums.'],
@@ -113,6 +116,11 @@ function paint(el, a) {
   const s = now; el.innerHTML = css + `<div class="w"><div class="bx"><svg viewBox="0 0 320 210" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${sceneOf(s)}</svg><div class="t"><span class="tp">${s.free ? 'Unpaid placement' : 'Advertisement'} for ${esc(s.co)}</span><h3>${esc(s.t)}</h3><p>${esc(s.x)}</p><div class="row"><a class="btn go" href="${esc(s.url)}" target="_blank" rel="noopener ${s.free ? '' : 'sponsored'}">Visit ${esc(host(s.url))}</a><button type="button" class="ln" data-spot>Show another</button></div><p class="n">${s.free ? esc(s.co) + ' did not pay for this and is not a CRTI partner. The drawing is ours. ' + BRAND + '.' : 'Paid for by ' + esc(s.co) + '.'}</p></div></div></div>`;
   el.querySelector('[data-spot]').onclick = () => { now = next(a); paint(el, a); el.querySelector('[data-spot]').focus({ preventScroll: true }) };
 }
+/* A reserved placement: a sample of what a paid spot would look like, shown while nobody has bought it. */
+function slot(id, title, text, note) {
+  const c = CO[id]; if (!c) return '';
+  return css + `<aside class="spot sp-res" aria-label="Advertising space"><div class="w"><div class="bx"><svg viewBox="0 0 320 210" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${sceneOf({ co: c[0], a: c[2] })}</svg><div class="t"><span class="tp sp-open">This space is open · sample placement</span><h3>${esc(title)}</h3><p>${esc(text)}</p><div class="row"><a class="btn go" href="#brands">Advertise here</a><a class="btn" href="${esc(c[1])}" target="_blank" rel="noopener">Visit ${esc(c[0])}</a></div><p class="n">${esc(c[0])} has not paid for this and is not a CRTI partner. ${esc(note || '')} We wrote these words ourselves, and no brand logos are used. Paid placements would be labelled Advertisement.</p></div></div></div></aside>`;
+}
 function place(view, main) {
   if (!(view in PAGES)) { last = view; return }
   const a = PAGES[view]; if (last !== view || !now) now = !feed.length && PIN[view] ? LIST.find(s => s.co === CO[PIN[view]][0]) : next(a); last = view;
@@ -134,5 +142,6 @@ const WORK = [
 ];
 const BRAND = '<a href="#brands">Is this your brand? See how to advertise here</a>';
 const strip = id => { const x = WORK.find(w => w[3].split(' ').includes(id)); return x ? `<aside class="rb" style="padding-block:34px" aria-label="Advertisement"><div class="w" style="display:grid;gap:6px;border-block:1px solid var(--line);padding-block:22px"><p class="s mut" style="margin:0">Unpaid placement</p><p style="margin:0;font-size:22px"><a href="${x[1]}" target="_blank" rel="noopener">${esc(x[0])}</a>. ${esc(x[2])}.</p><p class="s mut" style="margin:0">${esc(x[0])} did not pay for this and is not a CRTI partner. ${BRAND}.</p></div></aside>` : ''; };
-window.SPOTS = { strip, WORK, sceneOf, place, setFeed, CO, LIST, esc, next, count: () => feed.length };
+document.head.append(Object.assign(document.createElement('style'), { textContent: '.sp-res .bx{border-style:dashed;border-color:#6b6253}.sp-open{color:#d6af6a!important}' }));
+window.SPOTS = { strip, WORK, sceneOf, place, slot, setFeed, CO, LIST, esc, next, count: () => feed.length };
 })();

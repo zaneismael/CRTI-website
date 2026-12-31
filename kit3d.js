@@ -1,6 +1,7 @@
 /* 3D models for the shop and the guides: the REMORA tank, the Smart BCD and the portable mini mansions.
    mount(el, { kind, ...state }) draws into el and returns { set(state), free() }. Everything is made from code. */
 import * as THREE from './dive/three.module.min.js';
+import { hall, gear, dish, scope } from './public3d.js';
 import { clown, tang, chromisGeo, swimMat, rand, clamp } from './dive/models.js';
 const V = (x, y, z) => new THREE.Vector3(x, y, z), G = () => new THREE.Group(), PI = Math.PI, DS = THREE.DoubleSide;
 const calm = matchMedia('(prefers-reduced-motion:reduce)').matches, smooth = k => (k = clamp(k), k * k * (3 - 2 * k)), mix = (a, b, k) => a + (b - a) * k;
@@ -169,12 +170,12 @@ function house() {
 }
 
 /* ---------- stage: camera, drag to turn, labels ---------- */
-const MAKE = { tank, bcd, house };
+const MAKE = { tank, bcd, house, hall, gear, dish, scope };
 export function mount(el, o = {}) {
   const cv = document.createElement('canvas'); cv.className = 'd3c'; cv.setAttribute('role', 'img'); cv.setAttribute('aria-label', o.label || '3D model'); el.prepend(cv); const box = document.createElement('div'); box.className = 'd3l'; el.append(box);
   let r; try { r = new THREE.WebGLRenderer({ canvas: cv, antialias: true, alpha: true, preserveDrawingBuffer: !!o.still }); } catch { cv.remove(); el.classList.add('d3x'); return { set() {}, free() {} }; }
   r.toneMapping = THREE.ACESFilmicToneMapping; r.toneMappingExposure = o.kind === 'house' ? .95 : 1.05; r.shadowMap.enabled = true; r.shadowMap.type = THREE.PCFSoftShadowMap; const s = new THREE.Scene(), T = { value: 0 }; s.environment = env(r); s.environmentIntensity = o.kind === 'house' ? .5 : .7;
-  const cam = new THREE.PerspectiveCamera(30, 1, .05, 80), m = MAKE[o.kind](T); s.add(m.root); m.set(o); const big = o.kind === 'house' ? 9 : 1.4, key = new THREE.DirectionalLight('#fff0d8', o.kind === 'house' ? 1.7 : 2.3); key.position.set(big * .9, big * 1.7, big * 1.2); key.castShadow = true; key.shadow.mapSize.set(2048, 2048); key.shadow.radius = 5; key.shadow.normalBias = big * .004; key.shadow.bias = -.0004; for (const [k, v] of Object.entries({ left: -big, right: big, top: big, bottom: -big, near: .1, far: big * 5 })) key.shadow.camera[k] = v; s.add(key); const rimL = new THREE.DirectionalLight('#59b9d6', 1.5); rimL.position.set(-big, big * .8, -big * 1.2); s.add(rimL);
+  const cam = new THREE.PerspectiveCamera(30, 1, .05, 80), m = MAKE[o.kind](T); s.add(m.root); m.set(o); const big = o.kind === 'house' ? 9 : o.kind === 'hall' ? 7 : o.kind === 'gear' ? 2.4 : o.kind === 'dish' ? 2.2 : o.kind === 'scope' ? 2.6 : 1.4, key = new THREE.DirectionalLight('#fff0d8', o.kind === 'house' ? 1.7 : 2.3); key.position.set(big * .9, big * 1.7, big * 1.2); key.castShadow = true; key.shadow.mapSize.set(2048, 2048); key.shadow.radius = 5; key.shadow.normalBias = big * .004; key.shadow.bias = -.0004; for (const [k, v] of Object.entries({ left: -big, right: big, top: big, bottom: -big, near: .1, far: big * 5 })) key.shadow.camera[k] = v; s.add(key); const rimL = new THREE.DirectionalLight('#59b9d6', 1.5); rimL.position.set(-big, big * .8, -big * 1.2); s.add(rimL);
   if (o.kind === 'tank') { const g = mesh(new THREE.CircleGeometry(1.7, 80).rotateX(-PI / 2), new THREE.ShadowMaterial({ opacity: .5 }), 0, -.001, 0); s.add(g); }
   let yaw = o.yaw ?? (o.kind === 'house' ? .62 : o.kind === 'bcd' ? .3 : .42), pit = o.pit ?? (o.kind === 'house' ? .2 : .13), spin = calm || o.still ? 0 : 1, zoom = o.zoom || 1, dead = 0, seen = true, raf = 0, last = 0, W = 0, HH = 0, t = o.at || 0; const c = V(), names = o.names || {};
   const size = () => { W = el.clientWidth; HH = el.clientHeight; if (!W || !HH) return; r.setPixelRatio(o.still ? 1 : Math.min(1.75, devicePixelRatio || 1)); r.setSize(W, HH, false); cam.aspect = W / HH; cam.updateProjectionMatrix(); kick(); };
