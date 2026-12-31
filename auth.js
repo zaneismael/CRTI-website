@@ -11,6 +11,7 @@ const A = { url: 'https://yaswpgtcjdrbdszscujp.supabase.co', key: 'sb_publishabl
 const ALL = [['google', 'Google', '#3b78e7', 'G'], ['linkedin_oidc', 'LinkedIn', '#1f5f99', 'in'], ['apple', 'Apple', '#e9edf0;color:#111', 'A'], ['azure', 'Microsoft', '#2f7d55', 'M'], ['facebook', 'Facebook', '#2b5fc4', 'F'], ['discord', 'Discord', '#5b62d6', 'D'], ['github', 'GitHub', '#4a5058', 'GH']];
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const K = 'crti.auth', V = 'crti.verifier', AG = 'crti.agreed', put = (k, v) => { try { v === null ? localStorage.removeItem(k) : localStorage.setItem(k, v) } catch {} }, get = k => { try { return localStorage.getItem(k) } catch { return null } };
+const KNOWN = ['google']; // switched on in Supabase, so shown at once while the live list loads or if it cannot be reached
 let ses = null, open = null, msg = '', tick = false, busy = false, redraw = () => {};
 try { ses = JSON.parse(get(K)) } catch {}
 const on = () => !!(A.url && A.key), user = () => on() && ses?.user || null, agreed = () => user()?.user_metadata?.crti_terms === A.terms;
@@ -32,22 +33,22 @@ async function start(draw) {
     else if (bad) msg = 'Sign-in was cancelled or refused. Nothing was saved. You can try again.';
     else if (ses) await token();
   } catch (e) { if (code) msg = 'Sign-in did not finish. Please try again in the same browser.'; else if (e.status >= 400 && e.status < 500) save(null); }
-  try { const s = await api('settings', null, 'GET'); open = ALL.filter(x => s.external?.[x[0]]).map(x => x[0]); } catch { open = []; }
+  try { const s = await api('settings', null, 'GET'); open = ALL.filter(x => s.external?.[x[0]]).map(x => x[0]); } catch { open = null; }
   redraw(!!(code || bad));
 }
 async function out() { try { await api('logout?scope=local', null, 'POST', await token()) } catch {} save(null); tick = false; msg = 'You are signed out.'; redraw(); }
 const yes = (id, on) => `<label class="c"><input type="checkbox" id="${id}" ${on ? 'checked' : ''}> <span>I am 18 or older, and I agree to the <a href="#terms">Terms</a> and the <a href="#privacy">Privacy notice</a></span></label>`;
-const btn = ([p, n, c, k], ok) => `<button type="button" data-auth="${p}" ${ok && tick ? '' : 'disabled'}><i style="background:${c}" aria-hidden="true">${k}</i><b>Continue with ${n}</b>${ok ? '' : '<span>Opens soon</span>'}</button>`;
+const btn = ([p, n, c, k], ok) => `<button type="button" data-auth="${p}" ${ok ? '' : 'disabled'}><i style="background:${c}" aria-hidden="true">${k}</i><b>Continue with ${n}</b>${ok ? '' : '<span>Opens soon</span>'}</button>`;
 function buttons() {
   const u = user(), say = msg ? `<p class="s" role="status">${esc(msg)}</p>` : '';
   if (u && !agreed()) return `<h2>One last step</h2><p>Please read and accept our terms to use your account.</p>${yes('au-ok', tick)}<div class="row"><button type="button" class="go" data-auth="agree" ${tick ? '' : 'disabled'}>Agree and continue</button><button type="button" data-auth="out">Sign out</button></div>${say}`;
   if (u) return `<h2>Welcome, ${esc(u.user_metadata.full_name || u.user_metadata.name || 'member')}.</h2><p>You are signed in${u.email ? ` as ${esc(u.email)}` : ''}. Your account is free.</p><div class="row"><a class="btn go" href="#contribute">Start contributing</a><a class="btn" href="#network">Find your niche</a><button type="button" data-auth="out">Sign out</button></div><p class="s mut">To delete your account, call <a href="tel:+19059065509">+1 (905) 906-5509</a>.</p>${say}`;
-  const L = on() && open ? ALL.filter(x => open.includes(x[0])) : ALL, live = on() && open?.length;
-  return `<h2>Sign up or sign in</h2>${live ? yes('au-ok', tick) : ''}<div class="auth">${(live ? L : ALL).map(x => btn(x, live)).join('')}${live && A.mailOn ? btn(['mail', 'email', '#a67c43', '@'], 1) : ''}</div>${say}${live ? '<p class="s mut">We receive your name, email and picture from the company you choose, and never your password.</p>' : '<p class="s mut">Online sign-up opens soon. To join today, call <a href="tel:+19059065509">+1 (905) 906-5509</a>.</p>'}`;
+  const now = open || KNOWN, L = ALL.filter(x => now.includes(x[0])), live = on() && now.length;
+  return `<h2>Sign up or sign in</h2>${live ? yes('au-ok', tick) : ''}<div class="auth">${(live ? L : ALL).map(x => btn(x, live)).join('')}${live && A.mailOn ? btn(['mail', 'email', '#a67c43', '@'], 1) : ''}</div><p class="s" id="au-tip" role="status"></p>${say}${live ? '<p class="s mut">We receive your name, email and picture from the company you choose, and never your password.</p>' : '<p class="s mut">Online sign-up opens soon. To join today, call <a href="tel:+19059065509">+1 (905) 906-5509</a>.</p>'}`;
 }
-document.addEventListener('change', e => { if (e.target.id === 'au-ok') { tick = e.target.checked; document.querySelectorAll('[data-auth]').forEach(b => { if (b.dataset.auth !== 'out') b.disabled = !tick; }); } });
+document.addEventListener('change', e => { if (e.target.id === 'au-ok') { tick = e.target.checked; const a = document.querySelector('[data-auth=agree]'), t = document.getElementById('au-tip'); if (a) a.disabled = !tick; if (t && tick) t.textContent = ''; } });
 document.addEventListener('click', async e => {
-  const b = e.target.closest('[data-auth]'); if (!b || busy || b.disabled) return; busy = true; const p = b.dataset.auth;
+  const b = e.target.closest('[data-auth]'); if (!b || busy || b.disabled) return; if (b.dataset.auth !== 'out' && !tick) { const t = document.getElementById('au-tip'); if (t) t.textContent = 'First tick the box above to agree to the terms. Then tap this again.'; document.getElementById('au-ok')?.focus(); return; } busy = true; const p = b.dataset.auth;
   try { if (p === 'out') await out(); else if (p === 'agree') { await agree(); msg = ''; redraw(); } else if (p === 'mail') { const email = prompt('Your email address'); if (email) { put(AG, A.terms); await api('otp?redirect_to=' + encodeURIComponent(home()), { email, create_user: true, code_challenge: await challenge(), code_challenge_method: 's256' }); msg = 'Check your email, and open the link in this browser.'; redraw(); } } else await go(p); }
   catch { msg = 'That did not work. Please try again.'; redraw(); }
   busy = false;
