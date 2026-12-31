@@ -1,6 +1,6 @@
 # CRTI-website
 
-The website of Citadel Raven Technologies Inc. (CRTI). Private and confidential.
+The website of Citadel Raven Technologies Inc. (CRTI). All rights reserved.
 
 The live site is https://claude.ai/artifact/ArN4NTUizySqcnTSyntXsg. The first upload here was an exact copy of its version `1798670627-c09e` (30 December 2026).
 The species detection below was added after that, and is **not on the live site yet**.
@@ -29,4 +29,5 @@ Pushing to this repository does not change the live site.
 - `store.js`, `shop.js`, `payroom.js`: the store.
 - `img/`, `art/`, `tex/`: pictures and textures.
 
-The store server, tests and other products are in `citadel-raven-projects`.
+- `pay.js`: Stripe payment links. `auth.js`: sign-in. Both hold public values only, never a secret key.
+- `intranet-plan.js`: the private intranet questions and prices.
