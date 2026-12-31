@@ -28,6 +28,23 @@ const NICHES = [
   ['fish', 'Water', 'Fish and coral keeping', 'REMORA sensors', ['Water', 25.1, .2, 1, ' °C'], 'Tank readings, photos and care notes', 'Equipment that knows a normal day', 'Aquarium equipment makers'],
   ['marine', 'Water', 'Marine biology', 'REMORA sensors', ['Salinity', 35, .1, 1, ' ppt'], 'Timed observations and scored video', 'Models that recognize species and behaviour', 'Research groups and ocean monitoring firms'],
   ['dive', 'Water', 'Diving and underwater inspection', 'REMORA DiveBot sensors', ['Water at 12 m', 14.6, .3, 1, ' °C'], 'Depth, temperature and labelled footage', 'Inspection AI for hulls, piers and pipes', 'Inspection and survey companies'],
+  ['store', 'Water at work', 'Aquarium and fish stores', 'REMORA sensors', ['Water', 25, .2, 1, ' °C'], 'Water, stock and losses for each tank, with no customer names', 'Stock care assistants for stores', 'Aquarium trade and equipment companies'],
+  ['service', 'Water at work', 'Aquarium maintenance', 'REMORA sensors', ['Water', 25, .2, 1, ' °C'], 'Visits, readings and fixes, with the customer removed', 'Service planning tools', 'Aquarium service and equipment companies'],
+  ['public', 'Water at work', 'Public aquariums', 'REMORA sensors', ['Water', 25, .2, 1, ' °C'], 'Quarantine and small exhibit records', 'Husbandry assistants for aquarists', 'Aquariums and zoo software companies'],
+  ['coral', 'Water at work', 'Coral farming', 'REMORA sensors', ['Water', 25, .2, 1, ' °C'], 'Growth, colour and water, piece by piece', 'Growth models for coral farms and restoration', 'Coral farms and restoration groups'],
+  ['hatch', 'Water at work', 'Hatcheries', 'REMORA sensors', ['Water', 25, .2, 1, ' °C'], 'Spawns, hatch rates and the water behind them', 'Hatch planning tools', 'Aquaculture and breeding companies'],
+  ['aquap', 'Water at work', 'Aquaponics', 'REMORA sensors', ['Water', 25, .2, 1, ' °C'], 'Fish, plants and water recorded together', 'Balance advisers for aquaponic growers', 'Greenhouse and farm technology companies'],
+  ['lab', 'Water at work', 'Aquatic research laboratories', 'REMORA sensors', ['Water', 25, .2, 1, ' °C'], 'Tank conditions beside your own approved study', 'Models for laboratory animal care', 'Research and laboratory software companies'],
+  ['waterq', 'Water at work', 'Water quality science', 'REMORA sensors', ['Water', 25, .2, 1, ' °C'], 'Sampled readings with the method you used', 'Water quality models', 'Environmental monitoring companies'],
+  ['school', 'Water at work', 'Science teaching', 'REMORA or DRACO sensors', ['Water', 25, .2, 1, ' °C'], 'Class experiments with no pupil names', 'Science tutors', 'Education companies'],
+  ['venue', 'Water at work', 'Hotels, offices and display tanks', 'REMORA sensors', ['Water', 25, .2, 1, ' °C'], 'Upkeep records for display tanks', 'Building upkeep assistants', 'Building and hospitality software companies'],
+  ['zoo', 'Animals at work', 'Zoos and reptile houses', 'DRACO sensors', ['Warm end', 31.2, .4, 1, ' °C'], 'Habitat, feeding and behaviour records', 'Husbandry assistants for keepers', 'Zoos and zoo software companies'],
+  ['exotic', 'Animals at work', 'Exotic animal practice', 'DRACO or REMORA sensors', ['Warm end', 31.2, .4, 1, ' °C'], 'Recovery conditions, with the owner removed and permission given', 'Assistants for exotic animal vets', 'Veterinary software companies'],
+  ['rstore', 'Animals at work', 'Reptile and pet stores', 'DRACO sensors', ['Warm end', 31.2, .4, 1, ' °C'], 'Habitat and stock records with no customer names', 'Stock care assistants for stores', 'Pet trade and equipment companies'],
+  ['rescue', 'Animals at work', 'Reptile rescue and rehabilitation', 'DRACO sensors', ['Warm end', 31.2, .4, 1, ' °C'], 'Intake, recovery and release records, with places removed', 'Recovery planning tools', 'Rescue groups and wildlife organizations'],
+  ['insect', 'Animals at work', 'Insect farming', 'DRACO sensors', ['Warm end', 31.2, .4, 1, ' °C'], 'Heat, humidity, hatch and yield', 'Climate advisers for insect farms', 'Feed and farm technology companies'],
+  ['amph', 'Animals at work', 'Amphibian conservation', 'DRACO sensors', ['Warm end', 31.2, .4, 1, ' °C'], 'Breeding conditions and survival, with places removed', 'Conservation breeding tools', 'Conservation breeding programs'],
+  ['terr', 'Animals at work', 'Terrarium design', 'DRACO sensors', ['Warm end', 31.2, .4, 1, ' °C'], 'Plant and climate records for the habitats you build', 'Design assistants for living displays', 'Habitat and garden companies'],
   ['rept', 'Animals', 'Reptiles and amphibians', 'DRACO sensors', ['Basking spot', 38.4, .5, 1, ' °C'], 'Heat, humidity, weight and shedding', 'Habitat controllers for zoos and breeders', 'Habitat equipment makers and zoos'],
   ['vet', 'Animals', 'Veterinary practice, with RavenWard', '', null, 'Teaching cases with names removed and the owner’s permission', 'Assistants that support vets', 'Veterinary software companies'],
   ['horse', 'Animals', 'Horses and stables', 'Girth band, a concept', ['Heart rate', 35, 2, 0, ' bpm'], 'Stride, rest and training notes', 'Tools for trainers and stable managers', 'Equine technology companies'],
@@ -56,7 +73,25 @@ const NICHES = [
 /* One account for each profession: niche -> [what the person is called, name of the daily record, its fields [label, unit, lowest, highest]].
    The rest use WORK. A daily record is private until the person chooses to sell or share it. */
 const WORK = ['Work record', [['Hours on it', 'h', 0, 24]]];
+const FISHF = [['Water temperature', '°C', 0, 40], ['pH', '', 0, 14], ['Salinity', 'ppt', 0, 60]], REPTF = [['Warm end', '°C', 0, 70], ['Cool end', '°C', 0, 50], ['Humidity', '%', 0, 100]], BREEDF = [['Eggs', '', 0, 1000000], ['Hatched', '', 0, 1000000], ['Alive after 30 days', '', 0, 1000000]];
 const ACC = {
+  store: ['Aquarium store owner', 'Tank round', FISHF],
+  service: ['Aquarium maintenance technician', 'Service visit', FISHF],
+  public: ['Public aquarium keeper', 'Exhibit check', FISHF],
+  coral: ['Coral farmer', 'Growth check', FISHF],
+  hatch: ['Hatchery manager', 'Hatch record', BREEDF],
+  aquap: ['Aquaponics grower', 'System check', FISHF],
+  lab: ['Aquatic research scientist', 'Tank record', FISHF],
+  waterq: ['Water quality scientist', 'Sample record', FISHF],
+  school: ['Science teacher', 'Class observation', FISHF],
+  venue: ['Venue or facilities manager', 'Display check', FISHF],
+  zoo: ['Zookeeper', 'Enclosure check', REPTF],
+  exotic: ['Exotic animal vet', 'Recovery check', REPTF],
+  rstore: ['Reptile store owner', 'Habitat round', REPTF],
+  rescue: ['Rescue or rehabilitation worker', 'Intake check', REPTF],
+  insect: ['Insect farmer', 'Colony check', REPTF],
+  amph: ['Amphibian conservation specialist', 'Breeding check', REPTF],
+  terr: ['Terrarium designer', 'Build check', REPTF],
   dive: ['Diver', 'Dive log', [['Deepest point', 'm', 0, 330], ['Time under water', 'min', 0, 1440], ['Water temperature', '°C', -2, 40]]],
   navy: ['Working diver', 'Dive log', [['Deepest point', 'm', 0, 330], ['Time under water', 'min', 0, 1440]]],
   fish: ['Fish keeper', 'Tank check', [['Water temperature', '°C', 0, 40], ['pH', '', 0, 14], ['Salinity', 'ppt', 0, 60]]],
@@ -72,14 +107,40 @@ const ACC = {
   eng: ['Engineer', 'Test record', [['Load', '%', 0, 1000], ['Hours on it', 'h', 0, 24]]], law: ['Lawyer'], med: ['Doctor or nurse'], money: ['Accountant'], invest: ['Finance analyst'], code: ['Software engineer'], data: ['Data analyst'], cyber: ['Cybersecurity specialist'], insure: ['Insurance specialist'], estate: ['Architect or property specialist'], pharm: ['Pharmacist'], chem: ['Chemist'], math: ['Physicist or mathematician'], vet: ['Veterinarian'],
   wild: ['Wildlife observer'], weather: ['Weather observer', 'Weather check', [['Air temperature', '°C', -90, 60], ['Rain', 'mm', 0, 2000]]], forest: ['Forester'], build: ['Builder or inspector'], air: ['Aviation technician'], log: ['Transport specialist'], food: ['Chef or food specialist'], trade: ['Skilled tradesperson'], secure: ['Security specialist'], lang: ['Translator'], sport: ['Coach'], teach: ['Teacher'], design: ['Designer']
 };
-const account = id => { const a = ACC[id] || ['Member']; return { title: a[0], log: a[1] || WORK[0], fields: a[2] || WORK[1] }; };
+/* what the device does for someone at work. Never promise more than the kit's own sensors */
+const WHY = {
+  store: 'Know which sales tank is slipping before the shop opens.',
+  service: 'See a customer’s tank between visits, with their permission.',
+  public: 'For quarantine and smaller exhibit tanks, beside your own test kit.',
+  coral: 'Salinity and pH beside photos of growth.',
+  hatch: 'Every batch keeps the water it was raised in.',
+  aquap: 'Watch the fish tank that feeds your plants.',
+  lab: 'A dated record of conditions for every tank in a study.',
+  waterq: 'For sample tanks on a bench. It is not certified for drinking water.',
+  school: 'A living experiment, with real numbers for every lesson.',
+  venue: 'Get a warning about the lobby tank before a guest notices.',
+  zoo: 'Heat and humidity for each enclosure, day and night.',
+  exotic: 'Know the recovery tank held its heat overnight.',
+  rstore: 'Every display habitat, checked from one phone.',
+  rescue: 'A steady habitat while an animal recovers.',
+  insect: 'Heat and humidity decide the yield. Record both.',
+  amph: 'Water, air and humidity in one record.',
+  terr: 'Show a customer that the habitat you built stays balanced.',
+  marine: 'Salinity, pH and a microscope beside your own notes.',
+  aqua: 'For hatchery and quarantine tanks, not open pens.',
+  breed: 'Every clutch and spawn keeps the conditions it came from.',
+  dive: 'Depth, time and temperature, logged for you.',
+  fish: 'Know what changed in your tank overnight.',
+  rept: 'Is the basking spot really right? Now you know.'
+};
+const account = id => { const a = ACC[id] || ['Member']; return { title: a[0], log: a[1] || WORK[0], fields: a[2] || WORK[1], why: WHY[id] || '' }; };
 /* Devices. The prices match store.js, and a test checks it. "sale" is off for dive gear: a person's life can depend on it, so testers prove it first. */
 const DEVICES = {
-  nano: { name: 'REMORA Nano', price: 399, when: 'the second half of 2027', reads: 'Water temperature, level, leaks and movement', for: ['fish'], sale: true },
-  standard: { name: 'REMORA Standard', price: 899, when: 'late 2027 to early 2028', reads: 'Everything in Nano, with salinity, pH and a microscope', for: ['fish', 'marine', 'breed'], sale: true },
-  pro: { name: 'REMORA Pro', price: 1499, when: 'the first half of 2028', reads: 'Everything in Standard, with a second camera and dosing', for: ['marine', 'aqua', 'breed'], sale: true },
-  scout: { name: 'DRACO Scout', price: 299, when: 'the second half of 2027', reads: 'Basking heat, the cool end and humidity', for: ['rept', 'breed'], sale: true },
-  marsh: { name: 'DRACO Marsh', price: 379, when: 'late 2027 to early 2028', reads: 'Air, water, humidity, level and leaks', for: ['rept'], sale: true },
+  nano: { name: 'REMORA Nano', price: 399, when: 'the second half of 2027', reads: 'Water temperature, level, leaks and movement', for: ['fish', 'service', 'school', 'exotic'], sale: true },
+  standard: { name: 'REMORA Standard', price: 899, when: 'late 2027 to early 2028', reads: 'Everything in Nano, with salinity, pH and a microscope', for: ['fish', 'marine', 'breed', 'store', 'service', 'public', 'coral', 'hatch', 'aquap', 'lab', 'waterq', 'venue'], sale: true },
+  pro: { name: 'REMORA Pro', price: 1499, when: 'the first half of 2028', reads: 'Everything in Standard, with a second camera and dosing', for: ['marine', 'aqua', 'breed', 'store', 'public', 'coral', 'hatch', 'aquap', 'lab', 'venue'], sale: true },
+  scout: { name: 'DRACO Scout', price: 299, when: 'the second half of 2027', reads: 'Basking heat, the cool end and humidity', for: ['rept', 'breed', 'school', 'zoo', 'exotic', 'rstore', 'rescue', 'insect', 'terr'], sale: true },
+  marsh: { name: 'DRACO Marsh', price: 379, when: 'late 2027 to early 2028', reads: 'Air, water, humidity, level and leaks', for: ['rept', 'zoo', 'exotic', 'rstore', 'rescue', 'amph', 'terr'], sale: true },
   dive: { name: 'REMORA DiveBot sensor kit', price: 899, when: 'the first half of 2028', reads: 'Depth, water temperature, heart rate and breathing', for: ['dive'], sale: false }
 };
 const devices = id => Object.entries(DEVICES).filter(d => d[1].for.includes(id)).map(([k, d]) => ({ id: k, ...d }));
@@ -95,5 +156,5 @@ const round = x => x < 1000 ? Math.round(x / 10) * 10 : Math.round(x / 50) * 50;
 const worth = (h, r, rare, docs) => { const b = h * r * RARE[rare][1] * DOCS[docs][1]; return { low: round(b * .5), mid: round(b), high: round(b * 1.5) }; };
 const split = x => { const fee = Math.round(x * FEE); return { fee, you: x - fee }; };
 const reading = (n, t) => n.live ? (n.live[1] + n.live[2] * Math.sin(t * .7 + n.live[1])).toFixed(n.live[3]) + n.live[4] : '';
-return { ACC, account, DEVICES, devices, logs, FEE, NOTE, RATE, FULL, POOL, value, days, NICHES, niche, points, RARE, DOCS, worth, split, reading };
+return { WHY, ACC, account, DEVICES, devices, logs, FEE, NOTE, RATE, FULL, POOL, value, days, NICHES, niche, points, RARE, DOCS, worth, split, reading };
 })();

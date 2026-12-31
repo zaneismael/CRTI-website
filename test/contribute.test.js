@@ -19,3 +19,12 @@ test('device prices match the store, dive gear is never on sale, and every niche
   for (const [k, d] of Object.entries(b.CITCORE.DEVICES)) { assert.equal(d.price, b.STORE.P[k].p, k); assert.equal(d.when, b.STORE.P[k].t, k); assert.equal(!!b.STORE.P[k].order, d.sale, k); if (b.STORE.P[k].g === 'dive') assert.equal(d.sale, false); }
   for (const n of b.CITCORE.NICHES) assert.notEqual(b.CITCORE.account(n.id).title, 'Member', n.id);
 });
+test('each way to contribute has real accounts, and doctors are told patient cases are never sold', () => {
+  box.document = { addEventListener() {} }; vm.runInContext(read('roles.js'), box); const R = box.CONTRIBAS.L;
+  for (const r of R) for (const a of r.acc) assert.ok(box.CITCORE.NICHES.some(n => n.id === a), a);
+  assert.match(R.find(r => r.id === 'doctor').never, /never sold/);
+});
+test('every profession on the hardware front page has a device, a reason and a buyer', () => {
+  const kit = vm.runInNewContext('(' + read('devices.js').match(/BYKIT = (\{[^}]+\})/)[1] + ')');
+  for (const [k, ids] of Object.entries(kit)) for (const i of ids) { assert.ok(box.CITCORE.devices(i).some(d => d.id === k), k + ' ' + i); assert.ok(box.CITCORE.account(i).why, i); assert.ok(box.CITCORE.niche(i).buyer, i); }
+});

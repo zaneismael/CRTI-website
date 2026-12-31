@@ -4,7 +4,7 @@
 window.DEVICES = (() => {
 'use strict';
 const C = window.CITCORE, low = s => s[0].toLowerCase() + s.slice(1), $$ = n => '$' + n.toLocaleString('en-CA');
-const LIST = C.NICHES.map(n => ({ ...n, a: C.account(n.id), d: C.devices(n.id) })), S = { n: 'fish', d: 'nano' };
+const LIST = C.NICHES.map(n => ({ ...n, a: C.account(n.id), d: C.devices(n.id) })), S = { n: 'store', d: 'standard' };
 let el;
 const link = id => { const u = (window.CRTI_PAY || {})[id] || ''; return /^https:\/\/buy\.stripe\.com\/\w/.test(u) ? u : ''; };
 const pic = id => window.STORE.P[id].i;
@@ -17,6 +17,10 @@ const css = `<style>
 .dq-o{display:grid;gap:12px}.dq-o label{display:grid!important;grid-template-columns:auto 92px minmax(0,1fr) auto;gap:14px;align-items:center;border:1px solid var(--line);border-radius:12px;padding:12px 16px;cursor:pointer}
 .dq-o label:has(:checked){border-color:#d8b06c;box-shadow:inset 0 0 0 1px #d8b06c}.dq-o img{width:92px;aspect-ratio:1.4;object-fit:cover;border-radius:7px;display:block}.dq-o span{display:grid;gap:2px}.dq-o small{color:var(--mut);font-size:15px;font-weight:400}.dq-o strong{font-size:21px;white-space:nowrap}
 .dq-b{border-top:3px solid var(--gold);padding-top:16px;display:grid;gap:12px}.dq-b p,.dq-b h3{margin:0}.dq-b .pr{font-size:38px;font-weight:500;line-height:1.1}
+.dq-p{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:44px clamp(26px,4vw,56px);margin-top:30px}.dq-p section{display:grid;gap:18px;align-content:start}.dq-p .wide{grid-column:1/-1;grid-template-columns:minmax(0,1fr) minmax(0,1.6fr);gap:clamp(24px,4vw,56px)}
+.dq-p section>div{display:grid;gap:6px;align-content:start}.dq-p img{width:100%;aspect-ratio:1.5;object-fit:cover;border-radius:12px;display:block;margin-bottom:8px}.dq-p h3,.dq-p p{margin:0}.dq-p h3{font-size:25px}.dq-p strong{font-size:26px;font-weight:600;color:var(--gold)}
+.dq-p ul{list-style:none;margin:0;padding:0;max-width:none;display:grid;gap:0;align-content:start}.dq-p .wide ul{grid-template-columns:repeat(2,minmax(0,1fr));column-gap:clamp(20px,3vw,40px)}.dq-p li{margin:0;padding:0;border-top:1px solid var(--line)}.dq-p li::before{content:none}.dq-p li a{display:grid;gap:2px;padding:13px 0;color:inherit;text-decoration:none}.dq-p li b{font-size:18px;line-height:1.25;color:var(--gold)}.dq-p li a:hover b{text-decoration:underline;text-underline-offset:4px}.dq-p li span{color:var(--mut);font-size:16px}
+@media(max-width:760px){.dq-p,.dq-p .wide{grid-template-columns:minmax(0,1fr)}.dq-p .wide ul{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:900px){.dvx{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:520px){.dq-o label{grid-template-columns:auto minmax(0,1fr) auto;gap:12px}.dq-o img{display:none}}
 </style>`;
@@ -35,12 +39,24 @@ const fields = a => a.fields.map(f => f[0] === 'pH' ? 'pH' : low(f[0])).join(', 
 function draw() {
   const n = LIST.find(x => x.id === S.n), groups = [...new Set(LIST.map(x => x.group))];
   el.innerHTML = `<div class="dvx"><div><label>What do you do?<select data-dv="n">${groups.map(g => `<optgroup label="${g}">${LIST.filter(x => x.group === g).map(x => `<option value="${x.id}" ${x.id === S.n ? 'selected' : ''}>${x.a.title}</option>`).join('')}</optgroup>`).join('')}</select></label>
-  <section class="dq-c" aria-live="polite"><small>Your account</small><h3>${n.a.title}</h3><p>${n.name}</p><dl><div><dt>Every day</dt><dd>${n.a.log}: ${fields(n.a)}, and what you noticed</dd></div>${n.sell ? `<div><dt>Could train</dt><dd>${n.ai}</dd></div><div><dt>Who could buy</dt><dd>Another member, or companies like these: ${n.buyer.startsWith('AI') ? n.buyer : low(n.buyer)}</dd></div>` : '<div><dt>Your data</dt><dd>Private, and never sold</dd></div>'}</dl></section><div class="row"><a class="btn" href="#citadelapp">Try this account in the app</a></div></div><div>${right(n)}</div></div>`;
+  <section class="dq-c" aria-live="polite"><small>Your account</small><h3>${n.a.title}</h3><p>${n.name}</p><dl><div><dt>Every day</dt><dd>${n.a.log}: ${fields(n.a)}, and what you noticed</dd></div>${n.sell ? `<div><dt>Could train</dt><dd>${n.ai}</dd></div><div><dt>Who could buy</dt><dd>Another member, or companies like these: ${n.buyer.startsWith('AI') ? n.buyer : low(n.buyer)}</dd></div>` : '<div><dt>Your data</dt><dd>Private, and never sold</dd></div>'}</dl></section>${n.a.why ? `<p style="margin:0;font-size:19px">${n.a.why}</p>` : ''}<div class="row"><a class="btn" href="#citadelapp">Try this account in the app</a></div></div><div>${right(n)}</div></div>`;
 }
+/* each profession under the device that suits its work best */
+const BYKIT = {
+  standard: ['store', 'marine', 'lab', 'public', 'coral', 'hatch', 'aquap', 'waterq', 'venue'],
+  scout: ['zoo', 'exotic', 'rstore', 'rescue', 'insect'],
+  pro: ['aqua', 'breed'],
+  marsh: ['amph', 'terr'],
+  nano: ['service', 'school'],
+  dive: ['dive']
+};
+const pros = () => `<div class="dq-p">${Object.entries(BYKIT).map(([k, ids]) => { const d = C.DEVICES[k]; return `<section class="${ids.length > 2 ? 'wide' : ''}"><div><img src="img/${pic(k)}.webp" alt="${d.name}" loading="lazy"><h3>${d.name}</h3><p>${d.reads}.</p><strong>${d.sale ? $$(d.price) : 'Testers first'}</strong></div><ul>${ids.map(id => LIST.find(n => n.id === id)).map(n => `<li><a href="#devices-${n.id}"><b>${n.a.title}</b><span>${n.a.why}</span></a></li>`).join('')}</ul></section>`; }).join('')}</div>`;
+/* for the home page */
+const front = () => `${css}<section class="rb" id="workdevices"><div class="w"><h2>Hardware for the work you do.</h2><p style="font-size:19px;max-width:62ch">Choose your profession. Your device keeps the record, your account keeps it on your phone, and you can sell the data if you want to.</p>${pros()}<p class="s mut" style="margin-top:24px">Pre-order prices in Canadian dollars. These kits are still in development, and a pre-order can be cancelled for a full refund until it ships.</p><div class="row" style="margin-top:16px"><a class="btn go" href="#devices">See all accounts and devices</a><a class="btn" href="#builds">Need something else? Design it with us</a></div></div></section>`;
 const HOW = [['Choose your profession', 'A diver gets a diver account. A fish breeder gets a fish breeder account. It is free.'], ['Order your device', 'Pick the one made for your work, and have it shipped to you.'], ['Use it every day', 'It keeps your daily record on your phone. That is useful even if you never share it.'], ['Sell your data, if you want to', 'To another member, or to a company training AI in your field. You own it, and you say yes each time.']];
-const html = head => { const h = head ? 'h1' : 'h2'; return `${css}<div class="w band stack" id="hardware"><${h}>${head ? 'Your profession. Your device. Your data.' : 'One account for what you do.'}</${h}><ol class="steps">${HOW.map(x => `<li><b>${x[0]}</b><span>${x[1]}</span></li>`).join('')}</ol><div id="dvx"></div><p class="s mut">The app is an early version and keeps everything on your phone. Selling opens when the first buyers join, and no sale is promised. A device sends nothing to The Citadel until you switch sharing on.</p></div>`; };
-const mount = v => { el = document.getElementById('dvx'); if (!el) return; const m = /^devices-(\w+)$/.exec(v || ''); if (m && LIST.some(n => n.id === m[1])) S.n = m[1]; draw(); };
+const html = head => { const h = head ? 'h1' : 'h2'; return `${css}<div class="w band stack" id="hardware"><${h}>${head ? 'Your profession. Your device. Your data.' : 'One account for what you do.'}</${h}><ol class="steps">${HOW.map(x => `<li><b>${x[0]}</b><span>${x[1]}</span></li>`).join('')}</ol><div id="dvx"></div><h2>Professions with a device today</h2>${pros()}<p class="s mut">The app is an early version and keeps everything on your phone. Selling opens when the first buyers join, and no sale is promised. A device sends nothing to The Citadel until you switch sharing on.</p></div>`; };
+const mount = v => { el = document.getElementById('dvx'); if (!el) return; const m = /^devices-(\w+)$/.exec(v || ''); if (m && LIST.some(n => n.id === m[1])) { S.n = m[1]; S.d = Object.keys(BYKIT).find(k => BYKIT[k].includes(S.n)) || ''; } draw(); };
 document.addEventListener('change', e => { const k = e.target.dataset && e.target.dataset.dv; if (!k || !el || !el.isConnected) return; S[k] = e.target.value; draw(); const f = el.querySelector(k === 'n' ? '[data-dv=n]' : '[data-dv=d]:checked'); if (f) f.focus({ preventScroll: true }); });
 const page = () => html(1), views = { devices: page }; for (const n of LIST) views['devices-' + n.id] = page;
-return { views, html, mount };
+return { views, html, mount, front, BYKIT };
 })();
