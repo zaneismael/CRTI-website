@@ -16,7 +16,7 @@ const MENU = {
     ['For professional teams', [['navy', 'DiveBot™ DEEPWARD', 'For authorised units. Concept', 'remora.svg']]],
     ['Take part', [['testers', 'Test the diving gear', 'Goggles, sensors and BCD'], ['divers-preorder', 'Join the diving list', 'Watch, touch panel and cap']]]] },
   Knowledge: { cols: [
-    ['The Citadel', [['citadel', 'Enter The Citadel', 'The network, and what is planned'], ['contribute', 'Contribute and benefit', 'Your part, and what it is worth'], ['network', 'Find your niche', 'Watch it grow'], ['corvus', 'Corvus', 'Ask the raven'], ['mine', 'Mine, private or public', 'Who owns what']]],
+    ['The Citadel', [['citadel', 'Enter The Citadel', 'The network, and what is planned'], ['citadelapp', 'The Citadel app', 'Try it now'], ['contribute', 'Contribute and benefit', 'Your part, and what it is worth'], ['exchange', 'Sell what you own', 'Data, software and knowledge'], ['network', 'Find your niche', 'Watch it grow'], ['corvus', 'Corvus', 'Ask the raven'], ['mine', 'Mine, private or public', 'Who owns what']]],
     ['Vets and doctors', [['vets', 'RavenWard™', 'A network for vets', 'raven.png'], ['doctors', 'RavenWard™ for doctors', 'Health professionals', 'raven.png'], ['solar', 'Citadel Solar', 'Panels that compare notes. Concept']]],
     ['Research', [['marine', 'Marine Biology Program', 'Ocean and aquarium life'], ['herp', 'Herpetology Program', 'Reptiles and amphibians'], ['universities', 'University Partnerships', 'Bring us your question'], ['lab', 'Research equipment', 'Matched to what you study']]]] },
   Business: { cols: [
