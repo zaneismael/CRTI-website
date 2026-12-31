@@ -1,0 +1,46 @@
+/* Devices for The Citadel: choose your profession, see your account, order the device made for it, and see who could buy the data.
+   ORDERING: a Pay button appears for a device once its Stripe link is in pay.js. Stripe asks for the card and the shipping address, so no address passes through this page.
+   SAFETY RULE: dive gear stays with testers until it is proven. A person's life can depend on it. Do not add it to the sale list. */
+window.DEVICES = (() => {
+'use strict';
+const C = window.CITCORE, low = s => s[0].toLowerCase() + s.slice(1), $$ = n => '$' + n.toLocaleString('en-CA');
+const LIST = C.NICHES.map(n => ({ ...n, a: C.account(n.id), d: C.devices(n.id) })), S = { n: 'fish', d: 'nano' };
+let el;
+const link = id => { const u = (window.CRTI_PAY || {})[id] || ''; return /^https:\/\/buy\.stripe\.com\/\w/.test(u) ? u : ''; };
+const pic = id => window.STORE.P[id].i;
+const css = `<style>
+.dvx{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:clamp(24px,4vw,60px);margin-top:26px;align-items:start}
+.dvx>div{display:grid;gap:18px;align-content:start}
+.dq-c{border:1px solid #d8b06c;border-radius:16px;padding:clamp(20px,3vw,30px);background:linear-gradient(140deg,#2a2214,#14171b 62%);color:#f0eadc;display:grid;gap:6px}
+.dq-c p,.dq-c h3{margin:0}.dq-c h3{font-size:clamp(26px,3vw,36px);color:#f0eadc}.dq-c small{color:#e6bf7d;font-size:16px;font-weight:600}
+.dq-c dl{margin:14px 0 0;border:0}.dq-c dl div{border-color:#ffffff2b;grid-template-columns:minmax(0,8.5em) minmax(0,1fr)}
+.dq-o{display:grid;gap:12px}.dq-o label{display:grid!important;grid-template-columns:auto 92px minmax(0,1fr) auto;gap:14px;align-items:center;border:1px solid var(--line);border-radius:12px;padding:12px 16px;cursor:pointer}
+.dq-o label:has(:checked){border-color:#d8b06c;box-shadow:inset 0 0 0 1px #d8b06c}.dq-o img{width:92px;aspect-ratio:1.4;object-fit:cover;border-radius:7px;display:block}.dq-o span{display:grid;gap:2px}.dq-o small{color:var(--mut);font-size:15px;font-weight:400}.dq-o strong{font-size:21px;white-space:nowrap}
+.dq-b{border-top:3px solid var(--gold);padding-top:16px;display:grid;gap:12px}.dq-b p,.dq-b h3{margin:0}.dq-b .pr{font-size:38px;font-weight:500;line-height:1.1}
+@media(max-width:900px){.dvx{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:520px){.dq-o label{grid-template-columns:auto minmax(0,1fr) auto;gap:12px}.dq-o img{display:none}}
+</style>`;
+function order(n, d) {
+  const u = link(d.id);
+  if (!d.sale) return `<div class="dq-b"><h3>${d.name}</h3><p>${d.reads}.</p><p><b>Testers first.</b> A dive can depend on this device, so it is proven in supervised pools before anyone can buy it. Applying is free.</p><div class="row"><button type="button" class="btn go" data-test="${d.id}">Apply to test it</button><a class="btn" href="#divers">See it in 3D</a></div></div>`;
+  return `<div class="dq-b"><h3>${d.name}</h3><p class="pr">${$$(d.price)}</p><p>Pre-order price in Canadian dollars, before tax and shipping. Target delivery: <b>${d.when}</b>.</p><ul>${window.STORE.P[d.id].c.map(c => `<li>${c}</li>`).join('')}</ul><div class="row">${u ? `<a class="btn go" href="${u}?client_reference_id=device_${d.id}_${n.id}" target="_blank" rel="noopener">Pre-order for ${$$(d.price)}</a>` : '<a class="btn go" href="tel:+19059065509">Call to pre-order</a>'}<a class="btn" href="#testers">Test one earlier</a></div><p class="s mut">${u ? 'You enter your card and shipping address at Stripe. By paying, you agree to our <a href="#terms">Terms of Service</a>.' : 'Online ordering with shipping opens soon. Call +1 (905) 906-5509, and nothing is charged today.'} The device is still in development. No finished unit has been made or certified yet, and the date can change. You can cancel for a full refund at any time before it ships.</p></div>`;
+}
+const choices = (n, cur) => n.d.length > 1 ? `<h3 style="margin:0">Choose your device</h3><div class="dq-o" role="radiogroup" aria-label="Device">${n.d.map(d => `<label><input type="radio" name="dvd" data-dv="d" value="${d.id}" ${d === cur ? 'checked' : ''}><img src="img/${pic(d.id)}.webp" alt=""><span><b>${d.name}</b><small>${d.reads}</small></span><strong>${d.sale ? $$(d.price) : 'Test'}</strong></label>`).join('')}</div>` : `<img src="img/${pic(cur.id)}.webp" alt="${cur.name}" style="width:100%;border-radius:12px;display:block">`;
+function right(n) {
+  if (n.d.length) { const cur = n.d.find(x => x.id === S.d) || n.d[0]; return choices(n, cur) + order(n, cur); }
+  if (n.kit) return `<div class="dq-b"><h3>A device made for you</h3><p>${n.kit}. There is no ready-made one to order yet. Tell us what you need to measure, and we will quote one built for it.</p><div class="row"><a class="btn go" href="#builds">Design a custom device</a></div></div>`;
+  return `<div class="dq-b"><h3>No device needed</h3><p>${n.sell ? `Your account runs on what you know: ${low(n.add)}.` : `${n.add}.`}</p><div class="row"><a class="btn go" href="#join">Join free</a>${n.sell ? '<a class="btn" href="#exchange">See what it could be worth</a>' : ''}</div></div>`;
+}
+const fields = a => a.fields.map(f => f[0] === 'pH' ? 'pH' : low(f[0])).join(', ');
+function draw() {
+  const n = LIST.find(x => x.id === S.n), groups = [...new Set(LIST.map(x => x.group))];
+  el.innerHTML = `<div class="dvx"><div><label>What do you do?<select data-dv="n">${groups.map(g => `<optgroup label="${g}">${LIST.filter(x => x.group === g).map(x => `<option value="${x.id}" ${x.id === S.n ? 'selected' : ''}>${x.a.title}</option>`).join('')}</optgroup>`).join('')}</select></label>
+  <section class="dq-c" aria-live="polite"><small>Your account</small><h3>${n.a.title}</h3><p>${n.name}</p><dl><div><dt>Every day</dt><dd>${n.a.log}: ${fields(n.a)}, and what you noticed</dd></div>${n.sell ? `<div><dt>Could train</dt><dd>${n.ai}</dd></div><div><dt>Who could buy</dt><dd>Another member, or companies like these: ${n.buyer.startsWith('AI') ? n.buyer : low(n.buyer)}</dd></div>` : '<div><dt>Your data</dt><dd>Private, and never sold</dd></div>'}</dl></section><div class="row"><a class="btn" href="#citadelapp">Try this account in the app</a></div></div><div>${right(n)}</div></div>`;
+}
+const HOW = [['Choose your profession', 'A diver gets a diver account. A fish breeder gets a fish breeder account. It is free.'], ['Order your device', 'Pick the one made for your work, and have it shipped to you.'], ['Use it every day', 'It keeps your daily record on your phone. That is useful even if you never share it.'], ['Sell your data, if you want to', 'To another member, or to a company training AI in your field. You own it, and you say yes each time.']];
+const html = head => { const h = head ? 'h1' : 'h2'; return `${css}<div class="w band stack" id="hardware"><${h}>${head ? 'Your profession. Your device. Your data.' : 'One account for what you do.'}</${h}><ol class="steps">${HOW.map(x => `<li><b>${x[0]}</b><span>${x[1]}</span></li>`).join('')}</ol><div id="dvx"></div><p class="s mut">The app is an early version and keeps everything on your phone. Selling opens when the first buyers join, and no sale is promised. A device sends nothing to The Citadel until you switch sharing on.</p></div>`; };
+const mount = v => { el = document.getElementById('dvx'); if (!el) return; const m = /^devices-(\w+)$/.exec(v || ''); if (m && LIST.some(n => n.id === m[1])) S.n = m[1]; draw(); };
+document.addEventListener('change', e => { const k = e.target.dataset && e.target.dataset.dv; if (!k || !el || !el.isConnected) return; S[k] = e.target.value; draw(); const f = el.querySelector(k === 'n' ? '[data-dv=n]' : '[data-dv=d]:checked'); if (f) f.focus({ preventScroll: true }); });
+const page = () => html(1), views = { devices: page }; for (const n of LIST) views['devices-' + n.id] = page;
+return { views, html, mount };
+})();

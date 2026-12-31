@@ -4,5 +4,11 @@
 window.CRTI_PAY = {
   planning: '',  // Private intranet planning session, CAD 250, one time
   f1: '',        // RavenForge Pilot, CAD 1,500, one time
-  spon: ''       // Founding sponsor, CAD 50, every month
+  spon: '',      // Founding sponsor, CAD 50, every month
+  // Device pre-orders. In Stripe, turn on "Collect customers' addresses: billing and shipping" for each one.
+  nano: '',      // REMORA Nano, CAD 399, one time
+  standard: '',  // REMORA Standard, CAD 899, one time
+  pro: '',       // REMORA Pro, CAD 1,499, one time
+  scout: '',     // DRACO Scout, CAD 299, one time
+  marsh: ''      // DRACO Marsh, CAD 379, one time
 };

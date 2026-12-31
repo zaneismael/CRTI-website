@@ -8,3 +8,14 @@ test('nothing given is worth nothing', () => { const r = sum({ ...base, n: 'know
 test('the pool matches the share page', () => { const pct = +read('citadel-plus.js').match(/PCT = (\d+)/)[1]; assert.equal(box.CITCORE.POOL * 100, pct); });
 test('the app and the exchange use the same fee', () => { vm.runInContext(read('exchange.js'), box); assert.equal(box.CITCORE.split(1450).you, box.EXCHANGE.split(1450).you); });
 test('only the navy field has nothing to sell, and every other field names a buyer', () => { for (const n of box.CITCORE.NICHES) assert.equal(n.sell, n.id !== 'navy', n.id); assert.equal(new Set(box.CITCORE.NICHES.map(n => n.id)).size, box.CITCORE.NICHES.length); });
+test('every gate is listed once, and points to a real niche', () => {
+  box.document = { createElement: () => ({}), head: { append() {} } }; vm.runInContext(read('professions.js'), box); const G = box.GATES, ids = G.GROUPS.flatMap(g => g[2]);
+  assert.equal(new Set(ids).size, ids.length); for (const p of G.PEOPLE) assert.ok(ids.includes(p.id), p.id);
+  for (const m of read('citadel-area.js').matchAll(/\{ id: '([a-z-]+)', n: '[^']+', v:/g)) assert.ok(ids.includes(m[1]), m[1]);
+  for (const k of Object.values(G.NICHE)) assert.ok(box.CITCORE.NICHES.some(n => n.id === k), k);
+});
+test('device prices match the store, dive gear is never on sale, and every niche has an account', () => {
+  const b = { document: { createElement: () => ({}), head: { append() {} }, getElementById: () => null }, localStorage: { getItem: () => null }, CRTI_PAY: {} }; b.window = b; vm.createContext(b); vm.runInContext(read('citadel-app/core.js'), b); vm.runInContext(read('store.js'), b);
+  for (const [k, d] of Object.entries(b.CITCORE.DEVICES)) { assert.equal(d.price, b.STORE.P[k].p, k); assert.equal(d.when, b.STORE.P[k].t, k); assert.equal(!!b.STORE.P[k].order, d.sale, k); if (b.STORE.P[k].g === 'dive') assert.equal(d.sale, false); }
+  for (const n of b.CITCORE.NICHES) assert.notEqual(b.CITCORE.account(n.id).title, 'Member', n.id);
+});

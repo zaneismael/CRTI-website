@@ -12,11 +12,16 @@ const NICHES = [
   ['eng', 'Professions', 'Engineering', 'Machine sensors, planned', ['Load', 62, 2, 0, '%'], 'Worked designs, test results and failure notes that you own', 'Design and checking assistants', 'Engineering software companies'],
   ['law', 'Professions', 'Law', '', null, 'Your own templates and explanations, never client files', 'Drafting and research assistants', 'Legal software companies'],
   ['med', 'Professions', 'Medicine and nursing', '', null, 'Your own teaching notes and questions, never patient details', 'Study and training tools for clinicians', 'Medical education companies'],
-  ['money', 'Professions', 'Accounting and finance', '', null, 'Worked examples with invented figures', 'Bookkeeping and audit assistants', 'Finance software companies'],
+  ['code', 'Professions', 'Software engineering', '', null, 'Your own code, with the bug, the fix and the test', 'Coding assistants', 'AI and developer tool companies'],
+  ['invest', 'Professions', 'Finance and investment analysis', '', null, 'Valuations and forecasts of invented companies, with your reasoning', 'Research assistants for analysts', 'Finance software companies'],
+  ['money', 'Professions', 'Accounting and audit', '', null, 'Worked examples with invented figures', 'Bookkeeping and audit assistants', 'Finance software companies'],
   ['data', 'Professions', 'Data analysis and software', '', null, 'Cleaning tools, tests and tidy datasets', 'Every model that needs clean data', 'AI and data companies'],
   ['cyber', 'Professions', 'Cybersecurity', '', null, 'Defence checklists and practice cases, never real client systems', 'Assistants for security teams', 'Security software companies'],
   ['insure', 'Professions', 'Insurance and risk', '', null, 'Worked claim examples with invented people', 'Claim and risk assistants', 'Insurance technology companies'],
   ['estate', 'Professions', 'Property and architecture', 'Building sensors, planned', ['Indoor air', 21.2, .2, 1, ' °C'], 'Plans, surveys and building readings that you own', 'Building and planning assistants', 'Property technology companies'],
+  ['pharm', 'Science', 'Pharmacy and pharmacology', '', null, 'Teaching cases with invented patients', 'Training tools for health workers', 'Medical education companies'],
+  ['chem', 'Science', 'Chemistry and materials', '', null, 'Methods, results and failures you may share', 'Laboratory assistants', 'Laboratory software and materials companies'],
+  ['math', 'Science', 'Physics and mathematics', '', null, 'Original problems with full, checked solutions', 'Models that reason step by step', 'AI and education companies'],
   ['navy', 'Water', 'Navy and working divers', '', null, 'Nothing leaves the team. Logs stay on your own equipment', '', ''],
   ['ship', 'Water', 'Shipping and boats', 'Boat sensors, planned', ['Engine', 82, 1, 0, ' °C'], 'Engine readings, repairs and routes you may share', 'Upkeep and planning tools for fleets', 'Marine technology companies'],
   ['aqua', 'Water', 'Aquaculture and fish farms', 'REMORA sensors', ['Water', 18.4, .2, 1, ' °C'], 'Water, feeding, growth and losses', 'Farm assistants that warn staff early', 'Farm technology and feed companies'],
@@ -48,15 +53,47 @@ const NICHES = [
   ['teach', 'Knowledge', 'Teaching and training', '', null, 'Lessons, exercises and explained answers', 'Tutors for one profession', 'Education companies'],
   ['design', 'Knowledge', 'Design, sound and 3D', '', null, 'Original work with its editable files', 'Tools for professional designers', 'Design software and game companies']
 ].map(a => ({ id: a[0], group: a[1], name: a[2], kit: a[3], live: a[4], add: a[5], ai: a[6], buyer: a[7], sell: !!a[7] }));
+/* One account for each profession: niche -> [what the person is called, name of the daily record, its fields [label, unit, lowest, highest]].
+   The rest use WORK. A daily record is private until the person chooses to sell or share it. */
+const WORK = ['Work record', [['Hours on it', 'h', 0, 24]]];
+const ACC = {
+  dive: ['Diver', 'Dive log', [['Deepest point', 'm', 0, 330], ['Time under water', 'min', 0, 1440], ['Water temperature', '°C', -2, 40]]],
+  navy: ['Working diver', 'Dive log', [['Deepest point', 'm', 0, 330], ['Time under water', 'min', 0, 1440]]],
+  fish: ['Fish keeper', 'Tank check', [['Water temperature', '°C', 0, 40], ['pH', '', 0, 14], ['Salinity', 'ppt', 0, 60]]],
+  marine: ['Marine biologist', 'Observation', [['Water temperature', '°C', -2, 40], ['Salinity', 'ppt', 0, 60], ['Animals counted', '', 0, 100000]]],
+  aqua: ['Fish farmer', 'Pen check', [['Water temperature', '°C', -2, 40], ['Oxygen', 'mg/L', 0, 30], ['Losses', '', 0, 1000000]]],
+  breed: ['Breeder', 'Spawn or clutch record', [['Eggs', '', 0, 1000000], ['Hatched', '', 0, 1000000], ['Alive after 30 days', '', 0, 1000000]]],
+  rept: ['Reptile and amphibian keeper', 'Habitat check', [['Basking spot', '°C', 0, 70], ['Cool end', '°C', 0, 50], ['Humidity', '%', 0, 100]]],
+  horse: ['Horse owner', 'Stable check', [['Resting heart rate', 'bpm', 10, 260], ['Exercise', 'min', 0, 1440]]],
+  bird: ['Bird keeper', 'Perch check', [['Weight', 'g', 0, 200000]]], pet: ['Cat and dog owner', 'Daily check', [['Weight', 'kg', 0, 150], ['Exercise', 'min', 0, 1440]]],
+  solar: ['Solar owner', 'Panel check', [['Energy today', 'kWh', 0, 100000]]], crop: ['Farmer or agronomist', 'Field check', [['Soil moisture', '%', 0, 100], ['Rain', 'mm', 0, 2000]]],
+  mine: ['Geologist', 'Site record', [['Ground movement', 'mm', -10000, 10000]]], machine: ['Machine operator', 'Machine check', [['Vibration', 'mm/s', 0, 1000], ['Running time', 'h', 0, 24]]],
+  auto: ['Mechanic', 'Repair record', [['Hours on it', 'h', 0, 24]]], ship: ['Mariner', 'Engine log', [['Engine temperature', '°C', -40, 200], ['Running time', 'h', 0, 24]]],
+  eng: ['Engineer', 'Test record', [['Load', '%', 0, 1000], ['Hours on it', 'h', 0, 24]]], law: ['Lawyer'], med: ['Doctor or nurse'], money: ['Accountant'], invest: ['Finance analyst'], code: ['Software engineer'], data: ['Data analyst'], cyber: ['Cybersecurity specialist'], insure: ['Insurance specialist'], estate: ['Architect or property specialist'], pharm: ['Pharmacist'], chem: ['Chemist'], math: ['Physicist or mathematician'], vet: ['Veterinarian'],
+  wild: ['Wildlife observer'], weather: ['Weather observer', 'Weather check', [['Air temperature', '°C', -90, 60], ['Rain', 'mm', 0, 2000]]], forest: ['Forester'], build: ['Builder or inspector'], air: ['Aviation technician'], log: ['Transport specialist'], food: ['Chef or food specialist'], trade: ['Skilled tradesperson'], secure: ['Security specialist'], lang: ['Translator'], sport: ['Coach'], teach: ['Teacher'], design: ['Designer']
+};
+const account = id => { const a = ACC[id] || ['Member']; return { title: a[0], log: a[1] || WORK[0], fields: a[2] || WORK[1] }; };
+/* Devices. The prices match store.js, and a test checks it. "sale" is off for dive gear: a person's life can depend on it, so testers prove it first. */
+const DEVICES = {
+  nano: { name: 'REMORA Nano', price: 399, when: 'the second half of 2027', reads: 'Water temperature, level, leaks and movement', for: ['fish'], sale: true },
+  standard: { name: 'REMORA Standard', price: 899, when: 'late 2027 to early 2028', reads: 'Everything in Nano, with salinity, pH and a microscope', for: ['fish', 'marine', 'breed'], sale: true },
+  pro: { name: 'REMORA Pro', price: 1499, when: 'the first half of 2028', reads: 'Everything in Standard, with a second camera and dosing', for: ['marine', 'aqua', 'breed'], sale: true },
+  scout: { name: 'DRACO Scout', price: 299, when: 'the second half of 2027', reads: 'Basking heat, the cool end and humidity', for: ['rept', 'breed'], sale: true },
+  marsh: { name: 'DRACO Marsh', price: 379, when: 'late 2027 to early 2028', reads: 'Air, water, humidity, level and leaks', for: ['rept'], sale: true },
+  dive: { name: 'REMORA DiveBot sensor kit', price: 899, when: 'the first half of 2028', reads: 'Depth, water temperature, heart rate and breathing', for: ['dive'], sale: false }
+};
+const devices = id => Object.entries(DEVICES).filter(d => d[1].for.includes(id)).map(([k, d]) => ({ id: k, ...d }));
 const niche = id => NICHES.find(n => n.id === id) || NICHES[0];
 /* s.days holds the days of live data for each niche */
 const days = (s, id) => id ? s.days[id] || 0 : Object.values(s.days).reduce((a, b) => a + b, 0);
-const points = (s, id) => days(s, id) + s.notes.filter(n => !id || n.n === id).length * NOTE;
+const logs = (s, id) => (s.logs || []).filter(l => !id || l.n === id).length;
+/* one point for a day of live data or a daily record, five for a checked note */
+const points = (s, id) => days(s, id) + logs(s, id) + s.notes.filter(n => !id || n.n === id).length * NOTE;
 const RARE = [['Easy to find', .5], ['Some exists', 1], ['Hard to find', 1.6]], DOCS = [['No notes yet', .4], ['Partly explained', .7], ['Fully explained', 1]];
 const round = x => x < 1000 ? Math.round(x / 10) * 10 : Math.round(x / 50) * 50;
 /* what it would cost a buyer to make the same thing again; a starting point for a price, never a promise */
 const worth = (h, r, rare, docs) => { const b = h * r * RARE[rare][1] * DOCS[docs][1]; return { low: round(b * .5), mid: round(b), high: round(b * 1.5) }; };
 const split = x => { const fee = Math.round(x * FEE); return { fee, you: x - fee }; };
 const reading = (n, t) => n.live ? (n.live[1] + n.live[2] * Math.sin(t * .7 + n.live[1])).toFixed(n.live[3]) + n.live[4] : '';
-return { FEE, NOTE, RATE, FULL, POOL, value, days, NICHES, niche, points, RARE, DOCS, worth, split, reading };
+return { ACC, account, DEVICES, devices, logs, FEE, NOTE, RATE, FULL, POOL, value, days, NICHES, niche, points, RARE, DOCS, worth, split, reading };
 })();

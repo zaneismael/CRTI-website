@@ -15,8 +15,8 @@ const W = [
 ];
 const ext = h => /^https/.test(h) ? ' target="_blank" rel="noopener"' : '', lk = (c, [t, h]) => `<a class="${c}" href="${h}"${ext(h)}>${t}</a>`;
 const cost = i => `${P[i].fr ? 'From ' : ''}${$$(P[i].p)}${P[i].u ? ' ' + P[i].u : ''}`, short = i => P[i].n.replace(/^(REMORA DiveBot™|REMORA™|DRACO™|RavenForge™) /, '').replace(/^./, c => c.toUpperCase());
-const rows = w => `<ul class="gd-p">${[...w.k.map(i => [short(i), P[i].pre ? 'Apply to test' : P[i].g === 'forge' ? 'Order' : 'Apply to test']), ...(w.p || [])].map(r => `<li><span>${r[0]}</span><b>${r[1]}</b></li>`).join('')}</ul>`;
-const BUY = { aqua: ['Apply to test', '#testers'], dive: ['Apply to test', '#testers'], draco: ['Apply to test', '#testers'], forge: ['See the plans', '#shop'] };
+const rows = w => `<ul class="gd-p">${[...w.k.map(i => [short(i), P[i].order ? $$(P[i].p) : P[i].pre ? 'Apply to test' : P[i].g === 'forge' ? 'Order' : 'Apply to test']), ...(w.p || [])].map(r => `<li><span>${r[0]}</span><b>${r[1]}</b></li>`).join('')}</ul>`;
+const BUY = { aqua: ['Pre-order', '#devices-fish'], dive: ['Apply to test', '#testers'], draco: ['Pre-order', '#devices-rept'], forge: ['See the plans', '#shop'] };
 const pic = w => w.i ? `<img src="img/${w.i}.webp" alt="${w.n} demonstration" loading="lazy">` : '';
 const card = w => `<article class="gd-c"><a class="gd-i" href="${w.d[1]}"${ext(w.d[1])} aria-label="${w.d[0]}, ${w.n}">${pic(w)}</a><div><h3>${w.n}</h3><p>${w.x}</p>${rows(w)}${w.s ? `<p class="gd-s">${w.s}</p>` : ''}<div class="gd-b">${lk('g1', w.d)}${BUY[w.id] ? lk('g2', BUY[w.id]) : ''}${lk('g3', ['Learn more', w.m])}</div></div></article>`;
 const products = () => `<div class="gd">${W.map(card).join('')}</div>`;
@@ -33,7 +33,7 @@ const demos = () => `<div class="gd-d">${DEMO.map(([t, l]) => `<section><h2>${t}
 
 /* One price list */
 const tr = (n, w, p, b) => `<li><div><b>${n}</b><span>${w}</span></div><strong>${p}</strong>${b}</li>`;
-const buyB = i => P[i].pre ? `<a class="btn" href="#testers">Apply to test</a>` : `<button data-hero-buy="${i}" aria-label="${label(i)}, ${P[i].n}">${label(i)}</button>`;
+const buyB = i => P[i].order ? `<a class="btn" href="#devices">Pre-order</a>` : P[i].pre ? `<a class="btn" href="#testers">Apply to test</a>` : `<button data-hero-buy="${i}" aria-label="${label(i)}, ${P[i].n}">${label(i)}</button>`;
 const label = i => P[i].pre ? 'Apply to test' : P[i].g === 'app' ? 'Join' : P[i].g === 'forge' ? 'Order' : 'Apply to test';
 const item = i => tr(P[i].n.replace('RavenForge™ ', ''), `${P[i].w}.${P[i].g === 'app' ? '' : ` Target: ${P[i].t}.`}`, cost(i) + (P[i].m ? `<small>${P[i].opt ? 'optional care' : 'then'} ${$$(P[i].m)} a month</small>` : ''), buyB(i));
 const none = (n, w, p, h, t = 'Try the demo') => tr(n, w, p, `<a href="${h}"${ext(h)}>${t}</a>`);
