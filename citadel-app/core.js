@@ -19,9 +19,10 @@ const NICHES = [
   ['cyber', 'Professions', 'Cybersecurity', '', null, 'Defence checklists and practice cases, never real client systems', 'Assistants for security teams', 'Security software companies'],
   ['insure', 'Professions', 'Insurance and risk', '', null, 'Worked claim examples with invented people', 'Claim and risk assistants', 'Insurance technology companies'],
   ['estate', 'Professions', 'Property and architecture', 'Building sensors, planned', ['Indoor air', 21.2, .2, 1, ' °C'], 'Plans, surveys and building readings that you own', 'Building and planning assistants', 'Property technology companies'],
-  ['pharm', 'Science', 'Pharmacy and pharmacology', '', null, 'Teaching cases with invented patients', 'Training tools for health workers', 'Medical education companies'],
-  ['chem', 'Science', 'Chemistry and materials', '', null, 'Methods, results and failures you may share', 'Laboratory assistants', 'Laboratory software and materials companies'],
-  ['math', 'Science', 'Physics and mathematics', '', null, 'Original problems with full, checked solutions', 'Models that reason step by step', 'AI and education companies'],
+  ['pharm', 'Science', 'Pharmacy and pharmacology', 'Cold Store Monitor, planned', ['Cold store', 4.8, .3, 1, ' °C'], 'Storage records, and teaching cases with invented patients', 'Training tools for health workers', 'Medical education companies'],
+  ['chem', 'Science', 'Chemistry and materials', 'Bench Logger, planned', ['pH', 7.02, .04, 2, ''], 'Methods, results and failures you may share', 'Laboratory assistants', 'Laboratory software and materials companies'],
+  ['math', 'Science', 'Physics and mathematics', 'Motion Logger, planned', ['One swing', 1.79, .01, 2, ' s'], 'Timed experiments, and original problems with checked solutions', 'Models that reason step by step', 'AI and education companies'],
+  ['cult', 'Science', 'Microbiology and cell culture', 'Petri Reader, planned', ['Colonies', 34, 1, 0, ''], 'Dish pictures with the count you checked, and never a patient’s sample', 'Colony counting and culture assistants', 'Laboratory equipment and software companies'],
   ['navy', 'Water', 'Navy and working divers', '', null, 'Nothing leaves the team. Logs stay on your own equipment', '', ''],
   ['ship', 'Water', 'Shipping and boats', 'Boat sensors, planned', ['Engine', 82, 1, 0, ' °C'], 'Engine readings, repairs and routes you may share', 'Upkeep and planning tools for fleets', 'Marine technology companies'],
   ['aqua', 'Water', 'Aquaculture and fish farms', 'REMORA sensors', ['Water', 18.4, .2, 1, ' °C'], 'Water, feeding, growth and losses', 'Farm assistants that warn staff early', 'Farm technology and feed companies'],
@@ -104,7 +105,7 @@ const ACC = {
   solar: ['Solar owner', 'Panel check', [['Energy today', 'kWh', 0, 100000]]], crop: ['Farmer or agronomist', 'Field check', [['Soil moisture', '%', 0, 100], ['Rain', 'mm', 0, 2000]]],
   mine: ['Geologist', 'Site record', [['Ground movement', 'mm', -10000, 10000]]], machine: ['Machine operator', 'Machine check', [['Vibration', 'mm/s', 0, 1000], ['Running time', 'h', 0, 24]]],
   auto: ['Mechanic', 'Repair record', [['Hours on it', 'h', 0, 24]]], ship: ['Mariner', 'Engine log', [['Engine temperature', '°C', -40, 200], ['Running time', 'h', 0, 24]]],
-  eng: ['Engineer', 'Test record', [['Load', '%', 0, 1000], ['Hours on it', 'h', 0, 24]]], law: ['Lawyer'], med: ['Doctor or nurse'], money: ['Accountant'], invest: ['Finance analyst'], code: ['Software engineer'], data: ['Data analyst'], cyber: ['Cybersecurity specialist'], insure: ['Insurance specialist'], estate: ['Architect or property specialist'], pharm: ['Pharmacist'], chem: ['Chemist'], math: ['Physicist or mathematician'], vet: ['Veterinarian'],
+  eng: ['Engineer', 'Test record', [['Load', '%', 0, 1000], ['Hours on it', 'h', 0, 24]]], law: ['Lawyer'], med: ['Doctor or nurse'], money: ['Accountant'], invest: ['Finance analyst'], code: ['Software engineer'], data: ['Data analyst'], cyber: ['Cybersecurity specialist'], insure: ['Insurance specialist'], estate: ['Architect or property specialist'], pharm: ['Pharmacist', 'Cold store check', [['Warmest', '°C', -90, 60], ['Coldest', '°C', -90, 60]]], chem: ['Chemist', 'Bench record', [['pH', '', 0, 14], ['Temperature', '°C', -90, 1000]]], math: ['Physicist or mathematician', 'Experiment or problem', [['Hours on it', 'h', 0, 24]]], cult: ['Microbiologist', 'Dish record', [['Colonies', '', 0, 100000], ['Hours in the incubator', 'h', 0, 10000]]], vet: ['Veterinarian'],
   wild: ['Wildlife observer'], weather: ['Weather observer', 'Weather check', [['Air temperature', '°C', -90, 60], ['Rain', 'mm', 0, 2000]]], forest: ['Forester'], build: ['Builder or inspector'], air: ['Aviation technician'], log: ['Transport specialist'], food: ['Chef or food specialist'], trade: ['Skilled tradesperson'], secure: ['Security specialist'], lang: ['Translator'], sport: ['Coach'], teach: ['Teacher'], design: ['Designer']
 };
 /* what the device does for someone at work. Never promise more than the kit's own sensors */
@@ -130,6 +131,12 @@ const WHY = {
   aqua: 'For hatchery and quarantine tanks, not open pens.',
   breed: 'Every clutch and spawn keeps the conditions it came from.',
   dive: 'Depth, time and temperature, logged for you.',
+  chem: 'pH and temperature in one record, beside the method you used.',
+  pharm: 'Know the fridge held its temperature all night.',
+  math: 'Time it, see the error, and keep the working.',
+  cult: 'Every dish counted the same way, with the picture kept.',
+  law: 'Answers that point to the clause they came from.',
+  cyber: 'A first look at a suspicious link, without opening it.',
   fish: 'Know what changed in your tank overnight.',
   rept: 'Is the basking spot really right? Now you know.'
 };
@@ -143,6 +150,17 @@ const DEVICES = {
   marsh: { name: 'DRACO Marsh', price: 379, when: 'late 2027 to early 2028', reads: 'Air, water, humidity, level and leaks', for: ['rept', 'zoo', 'exotic', 'rstore', 'rescue', 'amph', 'terr'], sale: true },
   dive: { name: 'REMORA DiveBot sensor kit', price: 899, when: 'the first half of 2028', reads: 'Depth, water temperature, heart rate and breathing', for: ['dive'], sale: false }
 };
+/* Tools: ideas with a working demonstration in tools.js. No price here, because none has been built. "soft" is a program, made to order through RavenForge. */
+const IDEA = 'A concept. No device has been built, and it is not on sale.', ORDER = 'Made to order through RavenForge, on a system you control. The demonstration here is a small sample of it.';
+const TOOLS = {
+  petri: { name: 'Petri Reader', pic: 'petri', who: 'microbiologist', for: ['cult'], line: 'A camera that counts colonies, and shows you the ones it is unsure of.', does: 'Put the dish on the light. It takes the same picture every hour, counts the colonies, and rings any that seem to touch so you can decide.', reads: 'Colony count, size, colour and growth over time', now: IDEA, adds: 'Dish pictures with the count you checked', never: 'Names an organism, or diagnoses a person or an animal', soft: false },
+  bench: { name: 'Bench Logger', pic: 'bench', who: 'chemist', for: ['chem'], line: 'pH and temperature, recorded beside your method.', does: 'Two probes and a screen. It draws the curve as you work, finds the steepest point, and keeps the readings with the method you used.', reads: 'pH and temperature, with the time of every reading', now: IDEA, adds: 'Methods, results and failures you may share', never: 'Gives instructions for making anything dangerous', soft: false },
+  cold: { name: 'Cold Store Monitor', pic: 'cold', who: 'pharmacist', for: ['pharm'], line: 'It watches the medicine fridge all night.', does: 'A sensor sits among the stock and records every minute. If the fridge leaves its range, it says for how long, and what to set aside.', reads: 'Fridge temperature, time out of range and door openings', now: IDEA, adds: 'Fridge records, with the pharmacy’s name removed', never: 'Decides if a medicine is still safe. A pharmacist does', soft: false },
+  motion: { name: 'Motion Logger', pic: 'motion', who: 'physicist or mathematician', for: ['math'], line: 'Times an experiment, and shows how sure it is.', does: 'It times movement without touching it, fits the model you choose, and always shows the uncertainty beside the answer.', reads: 'Time, distance and angle', now: IDEA, adds: 'Timed experiments, with your working', never: 'Hides an error to make a result look better', soft: false },
+  link: { name: 'Link Check', who: 'cybersecurity specialist', for: ['cyber'], line: 'Reads a suspicious address without opening it.', does: 'Staff paste a link and see who really owns it, and why it looks wrong. Your own version would learn your company’s names and rules.', reads: 'The address only', now: ORDER, adds: 'Invented practice cases and the signs you look for', never: 'Opens the link, attacks a system or sends the address away', soft: true },
+  law: { name: 'Hammurabi AI', who: 'lawyer', for: ['law'], line: 'Reads your documents, and points to the clause.', does: 'Ask about a document and it answers from that document alone. It shows the clause, points out what conflicts, and says so when the answer is not there.', reads: 'Documents you give it, kept on your own system', now: ORDER, adds: 'Your own templates and explanations, never client files', never: 'Gives legal advice, or mixes one client’s files with another’s', soft: true }
+};
+const tools = id => Object.entries(TOOLS).filter(t => t[1].for.includes(id)).map(([k, t]) => ({ id: k, ...t }));
 const devices = id => Object.entries(DEVICES).filter(d => d[1].for.includes(id)).map(([k, d]) => ({ id: k, ...d }));
 const niche = id => NICHES.find(n => n.id === id) || NICHES[0];
 /* s.days holds the days of live data for each niche */
@@ -156,5 +174,5 @@ const round = x => x < 1000 ? Math.round(x / 10) * 10 : Math.round(x / 50) * 50;
 const worth = (h, r, rare, docs) => { const b = h * r * RARE[rare][1] * DOCS[docs][1]; return { low: round(b * .5), mid: round(b), high: round(b * 1.5) }; };
 const split = x => { const fee = Math.round(x * FEE); return { fee, you: x - fee }; };
 const reading = (n, t) => n.live ? (n.live[1] + n.live[2] * Math.sin(t * .7 + n.live[1])).toFixed(n.live[3]) + n.live[4] : '';
-return { WHY, ACC, account, DEVICES, devices, logs, FEE, NOTE, RATE, FULL, POOL, value, days, NICHES, niche, points, RARE, DOCS, worth, split, reading };
+return { TOOLS, tools, WHY, ACC, account, DEVICES, devices, logs, FEE, NOTE, RATE, FULL, POOL, value, days, NICHES, niche, points, RARE, DOCS, worth, split, reading };
 })();

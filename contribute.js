@@ -82,5 +82,5 @@ function mount() {
     const open = el.querySelector('details').open; document.getElementById('cb-d').innerHTML = board(); el.querySelector('details').open = open;
   };
 }
-return { sum, html, mount, page: () => `<section class="bx" style="padding-top:20px">${window.CONTRIBAS.html()}${html()}</section>` };
+return { sum, html, mount, page: () => `<section class="bx" style="padding-top:20px">${window.CONTRIBAS.html()}${window.TOOLS.strip()}${html()}</section>` };
 })();

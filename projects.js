@@ -19,7 +19,7 @@
     ['pets', 'Cats and dogs', 'animals', 'Concept', 'A light collar that learns a normal day.', 'companions'],
     ['mansions', 'CRTI Mini Mansions', 'work', 'Early concept', 'Small, portable luxury homes that come apart and become part of your future mansion.', 'mansions'],
     ['estate', 'Citadel Raven for Real Estate', 'work', 'Exploring', 'A private assistant that works for one real estate agent.', '', { who: 'Individual agents, starting in Ontario.', now: 'We are exploring it. There is no demonstration yet.', fit: 'The agent would own the assistant and everything it learns. Client information would stay apart from every other CRTI product.' }],
-    ['law', 'Hammurabi AI', 'work', 'On hold', 'Legal research that shows its sources, starting with Canadian law.', '', { who: 'Lawyers and legal teams.', now: 'On hold. Screens were designed, and no work is under way.', fit: 'Legal documents and client information would stay fully separate from the rest of The Citadel.' }],
+    ['law', 'Hammurabi AI', 'work', 'Demo to try', 'Reads your documents, and points to the clause.', 'tool-law', { who: 'Lawyers and legal teams.', now: 'A small demonstration to try. A full version is made to order through RavenForge.', fit: 'Legal documents and client information would stay fully separate from the rest of The Citadel.' }],
     ['forge', 'RavenForge', 'work', 'Demo to try', 'Train a model, build a new one, or make an AI employee.', 'forge'],
     ['intranet', 'Private intranet', 'work', 'Demo to try', 'A company’s own network and AI, on its own box.', 'intranet'],
     ['machines', 'Private computers', 'work', 'Made to order', 'Servers, home boxes and intranet-only machines.', 'machines'],

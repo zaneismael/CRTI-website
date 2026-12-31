@@ -31,3 +31,11 @@
 
 .ce{aspect-ratio:2.05}.ce svg{position:absolute;inset:0;width:100%!important;height:100%!important;max-width:none!important;max-height:none!important;border-radius:0}
 @media(max-width:600px){.ce{aspect-ratio:1.3}}
+
+/* the briefing and the request page */
+.bf-r article>img{transform:scale(1.06);transition:transform 9s cubic-bezier(.2,.6,.3,1)}.bf-r article.on>img{transform:none}.bf-r article>:is(h3,p,dl){opacity:0;transform:translateY(16px);transition:opacity .7s .12s,transform .7s .12s}.bf-r article.on>:is(h3,p,dl){opacity:1;transform:none}.bf-r article>p{transition-delay:.26s!important}.bf-p{position:absolute;left:0;right:0;bottom:0;height:3px;background:#ffffff1f}.bf-p i{display:block;height:100%;background:linear-gradient(90deg,#d8b06c,#c9ffd1);transition:width .5s}
+.dfh{position:relative;isolation:isolate;overflow:hidden;background:#04110f;color:#eef5ee}.dfh>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:62% 45%;z-index:-2}.dfh::after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,#030c0bf5 12%,#030c0ba8 48%,#030c0b14 82%)}.dfh .w{min-height:min(74svh,660px);display:grid;align-content:center;gap:20px;padding-block:64px}.dfh h1{max-width:15ch;margin:0;color:#fff;font-size:clamp(36px,5.200vw,72px);line-height:1.04;text-wrap:balance}.dfh p{max-width:46ch;margin:0;font-size:clamp(18px,1.600vw,22px);color:#d8e6de}
+.dfs{list-style:none;margin:24px 0 0;padding:0;max-width:none;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:24px}.dfs li{margin:0;padding:14px 0 0;border-top:3px solid var(--gold)}.dfs li::before{content:none!important}.dfs b{display:block;font-size:20px;margin-bottom:4px}
+.mb-c>img{box-shadow:0 30px 70px #0008}
+@media(max-width:900px){.dfs{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:560px){.dfs{grid-template-columns:minmax(0,1fr)}.dfh::after{background:linear-gradient(#030c0b30,#030c0bd9 46%,#030c0b)}.dfh .w{align-content:end;padding-top:250px}}
+@media(prefers-reduced-motion:reduce){.bf-r article>*{transition:none!important;transform:none!important;opacity:1!important}}
