@@ -4,10 +4,10 @@ const read = f => fs.readFileSync(new URL('../' + f, import.meta.url), 'utf8');
 const b = { document: { createElement: () => ({}), head: { append() {} }, getElementById: () => null, querySelectorAll: () => [], querySelector: () => null, addEventListener() {} }, localStorage: { getItem: () => null }, addEventListener() {}, URL, console, setTimeout, clearTimeout }; b.window = b; vm.createContext(b);
 for (const f of ['pay.js', 'citadel-app/core.js', 'store.js', 'tools.js', 'compliance.js']) vm.runInContext(read(f), b);
 test('every item with a price has a slot in pay.js, and only Stripe links fit', () => {
-  for (const [i, x] of Object.entries(b.STORE.P)) if (!x.quote && !x.gone && !x.soon && x.p && x.p < 45000 && (!x.pre || x.order)) assert.ok(i in b.CRTI_PAY, i);
+  for (const [i, x] of Object.entries(b.STORE.P)) if (!x.quote && !x.test && !x.gone && !x.soon && x.p && x.p < 45000 && (!x.pre || x.order)) assert.ok(i in b.CRTI_PAY, i);
   for (const [i, u] of Object.entries(b.CRTI_PAY)) assert.match(u, /^$|^https:\/\/buy\.stripe\.com\/\w+$/, i);
 });
-test('dive gear never gets a payment slot', () => { for (const [i, x] of Object.entries(b.STORE.P)) if (x.g === 'dive') assert.ok(!(i in b.CRTI_PAY), i); });
+test('dive gear never gets a single link: tester places go through the checkout, which only takes a deposit', () => { for (const [i, x] of Object.entries(b.STORE.P)) if (x.g === 'dive') assert.ok(!(i in b.CRTI_PAY), i); });
 test('the link check finds the real owner', () => {
   const c = b.TOOLS.check;
   assert.equal(c('https://google.com.account-help.example/verify').host, 'account-help.example'); assert.ok(c('https://google.com.account-help.example/x').bad.length);

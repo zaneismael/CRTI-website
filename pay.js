@@ -12,20 +12,18 @@ window.CRTI_PAY = {
   box: '',       // Own LLM, own network, CAD 11,500, one time
   sw: '',        // Custom software, from CAD 3,900, one time
   // Memberships
-  ins: '',       // Insight, CAD 72, every year
-  prof: '',      // Professional, CAD 290, every year
   found: '',     // Citadel founder, CAD 49, one time, for a year
   // Breeding on request. In Stripe choose "Customers choose what to pay". Only people with a written quote use it.
   breed: '',     // Breeding request, the agreed amount, one time
   // Device pre-orders. In Stripe, turn on "Collect customers' addresses: billing and shipping" for each one.
-  nano: '',      // REMORA Nano, CAD 649, one time
-  standard: '',  // REMORA Standard, CAD 1,249, one time
-  pro: '',       // REMORA Pro, CAD 1,999, one time
-  scout: '',     // DRACO Scout, CAD 449, one time
-  marsh: '',     // DRACO Marsh, CAD 599, one time
-  spora: '',     // CRTI Smart Petri Dish, CAD 1,690, one time
-  scope: '',     // CRTI Smart Microscope, CAD 2,390, one time
-  labkit: ''     // CRTI Culture Kit, CAD 3,790, one time
+  nano: '',      // REMORA Nano, CAD 714, one time
+  standard: '',  // REMORA Standard, CAD 1,374, one time
+  pro: '',       // REMORA Pro, CAD 2,199, one time
+  scout: '',     // DRACO Scout, CAD 494, one time
+  marsh: '',     // DRACO Marsh, CAD 659, one time
+  spora: '',     // CRTI Smart Petri Dish, CAD 1,860, one time
+  scope: '',     // CRTI Smart Microscope, CAD 2,540, one time
+  labkit: ''     // CRTI Culture Kit, CAD 4,090, one time
 };
 /* One checkout for the whole cart. After supabase/functions/checkout is deployed, put its address here, such as
    https://YOUR-PROJECT.supabase.co/functions/v1/checkout. While it is empty, the cart uses the single links above. */

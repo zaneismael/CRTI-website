@@ -1,7 +1,6 @@
 /* reel.js — the homepage project slideshow. Citadel Raven first, every other project after it. */
 const S = [
-  { i: 'citadel-raven.svg', k: 'The app everything joins', n: 'Citadel Raven', s: 'One app for your instruments, your records and your network.', p: 'Raven reads your hardware live and answers in plain words. The Citadel carries only what you choose to share. Both live in one app.', go: '#join', b: 'Join The Citadel', d: ['#membership', 'See what membership gives'], c: 'svg' },
-  { i: 'citadel.jpg', k: 'The network', n: 'The Citadel', s: 'A closed network where what you add comes back to you.', p: 'Keepers, divers, vets, breeders, lawyers and researchers. Matched by what they actually know, not by who pays the most.', go: '#citadel', b: 'See The Citadel', d: ['#join', 'Watch a match happen'] },
+  { globe: 1, k: 'The network, and its app', n: 'The Citadel', s: 'Ravens carry what you choose, and nothing else.', p: 'A closed network where what you add comes back to you. You are matched on what you know, not on who pays the most. The Citadel Raven app holds all of it: your instruments, your records and your people.', go: '#join', b: 'Join The Citadel', d: ['#citadel', 'See The Citadel'], app: 1 },
   { i: 'forge-raven.webp', k: 'The assistant', n: 'Raven', s: 'An AI that reads sensors, not just text.', p: 'It watches every reading at once, weighs them against each other, and says what changed and what to do about it. On Claude, by Anthropic, to begin with.', go: '#forge', b: 'See RavenForge', d: ['#remora', 'Move a sensor and watch it react'] },
   { i: 'tank-room.webp', k: 'Aquatics', n: 'REMORA', s: 'Your water, down to what you cannot see.', p: 'Sensor kits for home tanks, shops and breeders, with a live 3D twin of your own aquarium.', go: '#remora', b: 'See REMORA', d: ['#tank', 'Open the live tank'] },
   { i: 'colossus.webp', k: 'Early concept', n: 'REMORA Colossus', s: 'For aquariums the size of a building.', p: 'Desktop software and a digital twin that sit on top of the control systems a public aquarium already runs. Nothing is replaced.', go: '#colossus', b: 'See Colossus', d: ['#desktop', 'Open the desktop demo'] },
@@ -15,12 +14,12 @@ const S = [
 const E = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 let at = 0, timer = null, held = 0;
 const slide = (s, i) => `<article class="rl-s${i ? '' : ' on'}" data-rl-s="${i}" ${i ? 'aria-hidden="true"' : ''}>
-<img src="img/${s.i}" alt="" loading="${i < 2 ? 'eager' : 'lazy'}" class="${s.c === 'svg' ? 'mark' : ''}">
+${s.globe ? '<div class="rl-g" id="rl-globe"></div>' : `<img src="img/${s.i}" alt="" loading="${i < 2 ? 'eager' : 'lazy'}">`}
 <div class="rl-t"><span class="rl-k">${E(s.k)}</span><h3>${E(s.n)}</h3><p class="rl-l">${E(s.s)}</p><p class="rl-p">${E(s.p)}</p>
-<span class="rl-r"><a class="btn go" href="${s.go}">${E(s.b)}</a>${s.d ? `<a class="btn" href="${s.d[0]}">${E(s.d[1])}</a>` : ''}</span></div></article>`;
+<span class="rl-r"><a class="btn go" href="${s.go}">${E(s.b)}</a>${s.d ? `<a class="btn" href="${s.d[0]}">${E(s.d[1])}</a>` : ''}</span>${s.app ? '<span class="rl-app"><span><small>Citadel Raven, coming soon to the</small><b>App Store</b></span><span><small>Coming soon to</small><b>Google Play</b></span></span>' : ''}</div></article>`;
 
 const html = () => `<section class="rl" id="reel" aria-roledescription="carousel" aria-label="CRTI projects">
-<div class="w rl-h"><h2>What we are building</h2><p class="mut">Eleven projects, one network. Open any of them.</p></div>
+<div class="w rl-h"><h2>What we are building</h2><p class="mut">Ten projects, one network. Open any of them.</p></div>
 <div class="rl-f">${S.map(slide).join('')}
 <button type="button" class="rl-n" data-rl="-1" aria-label="Previous project">&#8249;</button>
 <button type="button" class="rl-n rl-x" data-rl="1" aria-label="Next project">&#8250;</button></div>
@@ -38,13 +37,14 @@ const play = root => { stop(); if (held || matchMedia('(prefers-reduced-motion: 
 
 const after = () => {
   const root = document.getElementById('reel'); if (!root) return; at = 0; held = 0;
+  const ge = document.getElementById('rl-globe'); if (ge && window.RAVENS && window.ARMILLARY) { const R = RAVENS.mount(ge, { places: RAVENS.WORLD }); R.mark.setAttribute('aria-label', 'Open The Citadel'); R.mark.onclick = () => window.GATE?.open(); const go = new IntersectionObserver(es => es.forEach(e => { if (!ge.isConnected) { R.idle(false); go.disconnect(); return; } R.idle(e.isIntersecting); }), { threshold: .2 }); go.observe(ge); }
   root.addEventListener('click', e => { const n = e.target.closest('[data-rl]'), g = e.target.closest('[data-rl-g]'); if (!n && !g) return; show(g ? +g.dataset.rlG : at + (+n.dataset.rl), root); held = 1; stop(); });
   root.addEventListener('keydown', e => { if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return; show(at + (e.key === 'ArrowLeft' ? -1 : 1), root); held = 1; stop(); });
   root.addEventListener('pointerenter', () => stop()); root.addEventListener('focusin', () => stop());
   root.addEventListener('pointerleave', () => play(root)); root.addEventListener('focusout', () => play(root));
-  let x = 0; const f = root.querySelector('.rl-f');
-  f.addEventListener('pointerdown', e => { x = e.clientX; });
-  f.addEventListener('pointerup', e => { const d = e.clientX - x; if (Math.abs(d) > 46) { show(at + (d < 0 ? 1 : -1), root); held = 1; stop(); } });
+  let x = null; const f = root.querySelector('.rl-f');
+  f.addEventListener('pointerdown', e => { x = e.target.closest('.rl-g') ? null : e.clientX; });
+  f.addEventListener('pointerup', e => { if (x === null) return; const d = e.clientX - x; if (Math.abs(d) > 46) { show(at + (d < 0 ? 1 : -1), root); held = 1; stop(); } });
   const io = new IntersectionObserver(es => es.forEach(en => en.isIntersecting ? play(root) : stop()), { threshold: 0.25 });
   io.observe(root); play(root);
 };
@@ -56,13 +56,10 @@ document.head.append(Object.assign(document.createElement('style'), { textConten
 .rl-s.on{opacity:1;visibility:visible}
 .rl-s>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transform:scale(1.03);transition:transform 9s linear;filter:saturate(1.06) brightness(1.1)}
 .rl-s.on>img{transform:scale(1.1)}
-.rl-s:has(img.mark){background:radial-gradient(120% 90% at 78% 42%,#1b2027 0,#0a0d11 58%,#07090b 100%)}
-.rl-s>img.mark{position:absolute;z-index:1;inset:auto 7% 50% auto;width:min(30%,300px);height:auto;transform:translateY(50%);object-fit:contain;filter:drop-shadow(0 18px 50px rgba(214,175,106,.3));animation:rlm 9s ease-in-out infinite}
-.rl-s.on>img.mark{transform:translateY(50%)}
-@keyframes rlm{0%,100%{transform:translateY(calc(50% - 6px))}50%{transform:translateY(calc(50% + 6px))}}
-.rl-s:has(img.mark)::after{background:linear-gradient(90deg,rgba(5,7,9,.92) 0 42%,rgba(5,7,9,.2) 78%,rgba(5,7,9,0)),linear-gradient(0deg,rgba(5,7,9,.9),rgba(5,7,9,0) 60%)}
 .rl-s::after{content:'';position:absolute;inset:0;background:linear-gradient(90deg,rgba(5,7,9,.9) 0 26%,rgba(5,7,9,.5) 58%,rgba(5,7,9,.12)),linear-gradient(0deg,rgba(5,7,9,.85),rgba(5,7,9,0) 58%)}
-.rl-t{position:relative;z-index:1;width:min(1180px,100% - 48px);margin:0 auto;padding:0 0 clamp(26px,3.4vw,46px);max-width:none;display:grid;gap:9px;justify-items:start}
+#reel .rl-g{position:absolute;z-index:1;top:44px;bottom:-24px;right:max(3vw,calc(50% - 600px));width:min(52%,640px)}.rl-s:has(.rl-g){background:radial-gradient(70% 90% at 74% 46%,#1d2a33 0,#0b1015 60%,#07090b 100%)}.rl-s:has(.rl-g)::after{background:none}.rl-s:has(.rl-g) .rl-t{pointer-events:none}.rl-s:has(.rl-g) .rl-t>*{pointer-events:auto;max-width:min(34rem,44vw)}
+.rl-app{display:flex;flex-wrap:wrap;gap:10px}.rl-app>span{display:grid;border:1px solid #4a525c;border-radius:10px;padding:6px 14px;background:#0008;color:#f1efe9;line-height:1.2}.rl-app small{font-size:12.5px;color:#b9bec5}.rl-app b{font-size:17px;font-weight:600}
+.rl-t{position:relative;z-index:1;width:min(1180px,100% - 136px);margin:0 auto;padding:0 0 clamp(26px,3.4vw,46px);max-width:none;display:grid;gap:9px;justify-items:start}
 .rl-t>*{max-width:34rem;margin:0}
 .rl-k{font-size:13px;letter-spacing:.14em;text-transform:uppercase;color:#d6af6a}
 .rl-t h3{font-size:clamp(30px,4.6vw,56px);line-height:1.02;letter-spacing:-.01em}
@@ -79,14 +76,13 @@ document.head.append(Object.assign(document.createElement('style'), { textConten
 .rl-d button[aria-selected="true"] i{background:#d6af6a}
 .rl-m{margin-top:10px}
 @media(max-width:700px){
-.rl-s>img.mark{inset:7% 50% auto auto;width:min(44%,190px);transform:translateX(50%);animation:none}.rl-s.on>img.mark{transform:translateX(50%)}
 .rl-f{height:clamp(440px,118vw,560px)}
 .rl-t{width:calc(100% - 32px);padding-bottom:22px}
 .rl-s::after{background:linear-gradient(0deg,rgba(5,7,9,.95) 0 46%,rgba(5,7,9,.25) 86%)}
-.rl-p{display:none}
+.rl-p{display:none}#reel .rl-g{left:0;right:0;width:100%;top:0;bottom:auto;height:54%}.rl-s:has(.rl-g) .rl-t>*{max-width:none}.rl-f{height:clamp(520px,150vw,640px)}
 .rl-n{display:none}
 .rl-r .btn{flex:1 1 auto;text-align:center}
 }
-@media(prefers-reduced-motion:reduce){.rl-s,.rl-s>img{transition:none;animation:none}.rl-s.on>img{transform:scale(1.03)}.rl-s.on>img.mark{transform:translateY(50%)}}
+@media(prefers-reduced-motion:reduce){.rl-s,.rl-s>img{transition:none;animation:none}.rl-s.on>img{transform:scale(1.03)}}
 ` }));
 window.REEL = { html, after };

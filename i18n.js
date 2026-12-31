@@ -132,7 +132,7 @@ Country|Pays|البلد
 Shop|Boutique|المتجر
 All Products|Tous les produits|جميع المنتجات
 Aquatics|Aquariophilie|الأحياء المائية
-Terraristics|Terrariophilie|تربية الحيوانات والنباتات في التيراريوم
+Paludariums|Terrariophilie|تربية الحيوانات والنباتات في التيراريوم
 Diving|Plongée|الغوص
 Research|Recherche|الأبحاث
 Private AI|IA privée|الذكاء الاصطناعي الخاص

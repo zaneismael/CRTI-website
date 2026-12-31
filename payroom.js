@@ -1,6 +1,6 @@
 /* Payments demonstration. No real card can be entered: the buyer picks one of Stripe's published test cards. Nothing leaves the page. */
 window.PAYROOM = (() => {
-const ITEMS = [['Citadel founder, one year', 49], ['REMORA Scout', 299], ['Insight, one year', 72]];
+const ITEMS = [['Citadel founder, one year', 49], ['REMORA Nano', 714], ['DRACO Scout', 494]];
 const CARDS = [['Visa', '4242', 'Goes through', 'ok', '#17386b'], ['Mastercard', '4444', 'Goes through', 'ok', '#4a2a1a'], ['Visa Debit', '5556', 'Goes through', 'ok', '#1c5561'], ['Visa', '3155', 'Bank asks for a check', '3ds', '#3a2c63'], ['Visa', '0002', 'Bank says no', 'no', '#4b4f55']];
 const S = { i: 1, c: 0, w: 'card', st: 'pay', log: [] }, m = n => (n < 0 ? '−$' : '$') + Math.abs(n).toFixed(2), r2 = n => Math.round(n * 100) / 100;
 const sums = i => { const p = ITEMS[i][1], tax = r2(p * .13), tot = r2(p + tax), fee = r2(tot * .029 + .3); return { p, tax, tot, fee, net: r2(tot - tax - fee) } };
