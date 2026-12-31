@@ -1,11 +1,11 @@
-/* Google, Apple, Microsoft, Facebook, LinkedIn, Discord and GitHub sign-in for crti.ca, through Supabase Auth.
+/* Google, Apple, Microsoft, Facebook, LinkedIn, Discord, GitHub and email sign-in for crti.ca, through Supabase Auth.
    To switch it on, fill in url and key below. Use the project URL and the PUBLISHABLE key (sb_publishable_… or the older "anon" key).
    Those two are public by design. Never put a secret or service_role key here: this repository is public.
-   Each button then appears by itself once that company is enabled in Supabase. No password ever passes through a CRTI page. */
+   Each button then appears by itself once that company is enabled in Supabase. Passwords for email accounts go straight to Supabase over HTTPS, and are never kept here. */
 window.AUTH = (() => {
 'use strict';
 const A = { url: 'https://yaswpgtcjdrbdszscujp.supabase.co', key: 'sb_publishable_6MvQdjBzH_dBYMu1YlnhRA_eDhrvAg9',
-  mailOn: false, // email links need your own mail server in Supabase first
+  mailOn: false, // turn on after Supabase has your own mail server (Authentication, Emails, SMTP Settings). Without it, nobody outside the project receives the confirmation email. Keep "Confirm email" switched on there
   terms: '2026-12-31' // change this date when the terms change, and members are asked to agree again
 };
 const ALL = [['google', 'Google', '#3b78e7', 'G'], ['linkedin_oidc', 'LinkedIn', '#1f5f99', 'in'], ['apple', 'Apple', '#e9edf0;color:#111', 'A'], ['azure', 'Microsoft', '#2f7d55', 'M'], ['facebook', 'Facebook', '#2b5fc4', 'F'], ['discord', 'Discord', '#5b62d6', 'D'], ['github', 'GitHub', '#4a5058', 'GH']];
@@ -39,17 +39,30 @@ async function start(draw) {
 async function out() { try { await api('logout?scope=local', null, 'POST', await token()) } catch {} save(null); tick = false; msg = 'You are signed out.'; redraw(); }
 const yes = (id, on) => `<label class="c"><input type="checkbox" id="${id}" ${on ? 'checked' : ''}> <span>I am 18 or older, and I agree to the <a href="#terms">Terms</a> and the <a href="#privacy">Privacy notice</a></span></label>`;
 const btn = ([p, n, c, k], ok) => `<button type="button" data-auth="${p}" ${ok ? '' : 'disabled'}><i style="background:${c}" aria-hidden="true">${k}</i><b>Continue with ${n}</b>${ok ? '' : '<span>Opens soon</span>'}</button>`;
+let mail = '';
+const mailForm = () => `<form id="au-mail" style="display:grid;gap:12px;border-top:1px solid var(--line);padding-top:16px"><b>Or use your email</b><label>Email<input name="email" type="email" autocomplete="email" maxlength="160" required value="${esc(mail)}"></label><label>Password<input name="pw" type="password" autocomplete="current-password" minlength="10" maxlength="72" required></label><p class="s mut" style="margin:0">At least 10 characters.</p><div class="row"><button type="submit" class="go" value="new">Create account</button><button type="submit" value="in">Sign in</button><button type="submit" value="link" formnovalidate>Email me a link instead</button></div></form>`;
+async function byMail(f, how) {
+  const email = f.email.value.trim(), password = f.pw.value, back = '?redirect_to=' + encodeURIComponent(home()); mail = email; if (!/^\S+@\S+\.\S+$/.test(email)) { msg = 'Enter your email address first.'; return redraw(); }
+  try {
+    if (how === 'in') { save(await api('token?grant_type=password', { email, password })); msg = ''; if (!agreed()) await agree(); return redraw(true); }
+    put(AG, A.terms); const pk = { code_challenge: await challenge(), code_challenge_method: 's256' };
+    if (how === 'link') await api('otp' + back, { email, create_user: true, ...pk }); else { const r = await api('signup' + back, { email, password, data: {}, ...pk }); if (r.access_token) { save(r); await agree(); msg = ''; return redraw(true); } }
+    msg = 'Check your email, and open the link in this browser. If you already have an account, sign in instead.';
+  } catch (e) { msg = how === 'in' && e.status === 400 ? 'That email and password do not match, or the email is not confirmed yet.' : e.status === 429 ? 'Too many tries. Wait a few minutes, then try again.' : e.status === 422 ? 'Choose a longer or less common password.' : 'That did not work. You can use Google above, or try again later.'; }
+  redraw();
+}
+document.addEventListener('submit', async e => { if (e.target.id !== 'au-mail') return; e.preventDefault(); if (busy) return; if (!tick) { const t = document.getElementById('au-tip'); if (t) t.textContent = 'First tick the box above to agree to the terms.'; document.getElementById('au-ok')?.focus(); return; } busy = true; await byMail(e.target, e.submitter?.value || 'in'); busy = false; });
 function buttons() {
   const u = user(), say = msg ? `<p class="s" role="status">${esc(msg)}</p>` : '';
   if (u && !agreed()) return `<h2>One last step</h2><p>Please read and accept our terms to use your account.</p>${yes('au-ok', tick)}<div class="row"><button type="button" class="go" data-auth="agree" ${tick ? '' : 'disabled'}>Agree and continue</button><button type="button" data-auth="out">Sign out</button></div>${say}`;
   if (u) return `<h2>Welcome, ${esc(u.user_metadata.full_name || u.user_metadata.name || 'member')}.</h2><p>You are signed in${u.email ? ` as ${esc(u.email)}` : ''}. Your account is free.</p><div class="row"><a class="btn go" href="#contribute">Start contributing</a><a class="btn" href="#network">Find your niche</a><button type="button" data-auth="out">Sign out</button></div><p class="s mut">To delete your account, call <a href="tel:+12892756369">+1 (289) 275-6369</a>.</p>${say}`;
   const now = open || KNOWN, L = ALL.filter(x => now.includes(x[0])), live = on() && now.length;
-  return `<h2>Sign up or sign in</h2>${live ? yes('au-ok', tick) : ''}<div class="auth">${(live ? L : ALL).map(x => btn(x, live)).join('')}${live && A.mailOn ? btn(['mail', 'email', '#a67c43', '@'], 1) : ''}</div><p class="s" id="au-tip" role="status"></p>${say}${live ? '<p class="s mut">We receive your name, email and picture from the company you choose, and never your password.</p>' : '<p class="s mut">Online sign-up opens soon. To join today, call <a href="tel:+12892756369">+1 (289) 275-6369</a>.</p>'}`;
+  return `<h2>Sign up or sign in</h2>${live ? yes('au-ok', tick) : ''}<div class="auth">${(live ? L : ALL).map(x => btn(x, live)).join('')}${live && !A.mailOn ? btn(['mail', 'email', '#a67c43', '@'], 0) : ''}</div>${live && A.mailOn ? mailForm() : ''}<p class="s" id="au-tip" role="status"></p>${say}${live ? '<p class="s mut">From Google we receive your name, email and picture, and never your password.</p>' : '<p class="s mut">Online sign-up opens soon. To join today, call <a href="tel:+12892756369">+1 (289) 275-6369</a>.</p>'}`;
 }
 document.addEventListener('change', e => { if (e.target.id === 'au-ok') { tick = e.target.checked; const a = document.querySelector('[data-auth=agree]'), t = document.getElementById('au-tip'); if (a) a.disabled = !tick; if (t && tick) t.textContent = ''; } });
 document.addEventListener('click', async e => {
   const b = e.target.closest('[data-auth]'); if (!b || busy || b.disabled) return; if (b.dataset.auth !== 'out' && !tick) { const t = document.getElementById('au-tip'); if (t) t.textContent = 'First tick the box above to agree to the terms. Then tap this again.'; document.getElementById('au-ok')?.focus(); return; } busy = true; const p = b.dataset.auth;
-  try { if (p === 'out') await out(); else if (p === 'agree') { await agree(); msg = ''; redraw(); } else if (p === 'mail') { const email = prompt('Your email address'); if (email) { put(AG, A.terms); await api('otp?redirect_to=' + encodeURIComponent(home()), { email, create_user: true, code_challenge: await challenge(), code_challenge_method: 's256' }); msg = 'Check your email, and open the link in this browser.'; redraw(); } } else await go(p); }
+  try { if (p === 'out') await out(); else if (p === 'agree') { await agree(); msg = ''; redraw(); } else await go(p); }
   catch { msg = 'That did not work. Please try again.'; redraw(); }
   busy = false;
 });

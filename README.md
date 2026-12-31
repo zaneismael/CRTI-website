@@ -31,3 +31,7 @@ Pushing to this repository does not change the live site.
 
 - `pay.js`: Stripe payment links. `auth.js`: sign-in. Both hold public values only, never a secret key.
 - `intranet-plan.js`: the private intranet questions and prices.
+
+- `made.js`: a page for each profession, for ads. `for/` holds their short addresses, such as `crti.ca/for/mechanic`. After changing a profession, run `node scripts/ad-pages.mjs`.
+- `nursery.js`: breeding on request, and the fish farm kit. `exchange.js`: what a record could be worth, by profession.
+- `citadel-app/core.js`: every profession, device and program, in one list. `compliance.js`: what each product must pass.

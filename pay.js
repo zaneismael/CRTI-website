@@ -15,6 +15,8 @@ window.CRTI_PAY = {
   ins: '',       // Insight, CAD 72, every year
   prof: '',      // Professional, CAD 290, every year
   found: '',     // Citadel founder, CAD 49, one time, for a year
+  // Breeding on request. In Stripe choose "Customers choose what to pay". Only people with a written quote use it.
+  breed: '',     // Breeding request, the agreed amount, one time
   // Device pre-orders. In Stripe, turn on "Collect customers' addresses: billing and shipping" for each one.
   nano: '',      // REMORA Nano, CAD 399, one time
   standard: '',  // REMORA Standard, CAD 899, one time

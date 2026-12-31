@@ -13,7 +13,7 @@ const N = {
   pet: ['Cats and dogs', 'Light collar, a concept', 'Movement, rest and scratching', 'An owner who has seen the same change'],
   solar: ['Solar power', 'Citadel Solar, a concept', 'Panel output, minute by minute', 'An owner with the same roof and the same weather'],
   vet: ['Vets', 'RavenWard™ case notes', 'Signs, findings and what happened next, with names removed', 'A vet abroad who has met this case'],
-  know: ['Knowledge only', 'No hardware needed', 'Guides, breeding notes, photos and corrections', 'Someone with the question you can answer']
+  know: ['Knowledge only', 'RavenForge™ programs, or your own notes', 'Guides, breeding notes, photos and corrections', 'Someone with the question you can answer']
 };
 /* simulated live readings: name, middle, swing, decimals, unit */
 const LIVE = { fish: ['Water', 25.1, .2, 1, ' °C'], rept: ['Basking spot', 38.4, .5, 1, ' °C'], dive: ['Water at 12 m', 14.6, .3, 1, ' °C'], horse: ['Heart rate', 35, 2, 0, ' bpm'], bird: ['Weight on the perch', 412, 1, 0, ' g'], pet: ['Rest today', 11.2, .1, 1, ' hours'], solar: ['Output', 3.4, .2, 1, ' kW'] };
@@ -82,5 +82,5 @@ function mount() {
     const open = el.querySelector('details').open; document.getElementById('cb-d').innerHTML = board(); el.querySelector('details').open = open;
   };
 }
-return { sum, html, mount, page: () => `<section class="bx" style="padding-top:20px">${window.CONTRIBAS.html()}${window.TOOLS.strip()}${html()}</section>` };
+return { sum, html, mount, page: () => `<section class="bx" style="padding-top:20px">${window.CONTRIBAS.html()}${window.TOOLS.softly()}${window.TOOLS.strip()}${html()}</section>` };
 })();
