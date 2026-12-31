@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 170 84" role="img" aria-label="Remora mark">
+<defs><linearGradient id="rg" x1="0" y1="0" x2=".4" y2="1"><stop offset="0" stop-color="#f6ddb0"/><stop offset=".5" stop-color="#d9b477"/><stop offset="1" stop-color="#a47a42"/></linearGradient></defs>
+<g fill="url(#rg)">
+<path d="M16 25V9h9v7h6V9h9v7h6V9h9v7h6V9h9v7h6V9h9v16z"/>
+<path fill-rule="evenodd" d="M15 29H86C108 30 126 35 141 41L163 25C157 37 157 48 164 60L140 47C122 55 98 59 72 59C46 59 22 55 8 46C4 43 5 39 9 38.500L30 37.500L13 35C9 33 10 29 15 29ZM44 35.500a3.600 3.600 0 1 0 .01 0ZM60 41C86 39.500 112 41 132 44C112 46 86 46.500 60 45.500Z"/>
+<path d="M97 27C106 17 121 18 130 31L130 34C120 30 109 28 97 27ZM95 60.500C105 71 121 69 130 56L130 53C120 57 108 60 95 60.500ZM56 50C53 60 58 70 70 76C67 68 69 62 77 57C69 56 61 54 56 50Z"/>
+</g></svg>
