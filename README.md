@@ -36,6 +36,7 @@ Pushing to this repository does not change the live site.
 - `nursery.js`: breeding on request, and the fish farm kit. `exchange.js`: what a record could be worth, by profession.
 - `citadel-app/core.js`: every profession, device and program, in one list. `compliance.js`: what each product must pass.
 - `store.js`: the shop and the cart. Ready hardware and beta hardware are kept apart. DiveBot is sold only as a tester place, by refundable deposit.
+- `licence.js` and `supabase/licences.sql`: professionals send a copy of their licence. Files go to a private Supabase folder, never to this repository. Run the SQL once in Supabase and the page opens by itself.
 - `supabase/functions/checkout/`: one Stripe payment for a whole cart. It needs `STRIPE_SECRET_KEY` saved in Supabase, never here. Then put its address in `CRTI_CHECKOUT` in `pay.js`.
 - `ravens.js`: the raven globe, shared by the site and the Citadel Raven app.
 - `twin.js`, `twinplan.js`: the 3D tank and habitat. Hardware figures are estimates, and fish photos stay on the visitor's device.

@@ -55,7 +55,7 @@ document.addEventListener('submit', async e => { if (e.target.id !== 'au-mail') 
 function buttons() {
   const u = user(), say = msg ? `<p class="s" role="status">${esc(msg)}</p>` : '';
   if (u && !agreed()) return `<h2>One last step</h2><p>Please read and accept our terms to use your account.</p>${yes('au-ok', tick)}<div class="row"><button type="button" class="go" data-auth="agree" ${tick ? '' : 'disabled'}>Agree and continue</button><button type="button" data-auth="out">Sign out</button></div>${say}`;
-  if (u) return `<h2>Welcome, ${esc(u.user_metadata.full_name || u.user_metadata.name || 'member')}.</h2><p>You are signed in${u.email ? ` as ${esc(u.email)}` : ''}. Your account is free.</p><div class="row"><a class="btn go" href="#contribute">Start contributing</a><a class="btn" href="#network">Find your niche</a><button type="button" data-auth="out">Sign out</button></div><p class="s mut">To delete your account, call <a href="tel:+12892756369">+1 (289) 275-6369</a>.</p>${say}`;
+  if (u) return `<h2>Welcome, ${esc(u.user_metadata.full_name || u.user_metadata.name || 'member')}.</h2><p>You are signed in${u.email ? ` as ${esc(u.email)}` : ''}. Your account is free.</p><div class="row"><a class="btn go" href="#contribute">Start contributing</a><a class="btn" href="#licence">Submit your licence</a><a class="btn" href="#network">Find your niche</a><button type="button" data-auth="out">Sign out</button></div><p class="s mut">To delete your account, call <a href="tel:+12892756369">+1 (289) 275-6369</a>.</p>${say}`;
   const now = open || KNOWN, L = ALL.filter(x => now.includes(x[0])), live = on() && now.length;
   return `<h2>Sign up or sign in</h2>${live ? yes('au-ok', tick) : ''}<div class="auth">${(live ? L : ALL).map(x => btn(x, live)).join('')}${live && !A.mailOn ? btn(['mail', 'email', '#a67c43', '@'], 0) : ''}</div>${live && A.mailOn ? mailForm() : ''}<p class="s" id="au-tip" role="status"></p>${say}${live ? '<p class="s mut">From Google we receive your name, email and picture, and never your password.</p>' : '<p class="s mut">Online sign-up opens soon. To join today, call <a href="tel:+12892756369">+1 (289) 275-6369</a>.</p>'}`;
 }
@@ -66,5 +66,5 @@ document.addEventListener('click', async e => {
   catch { msg = 'That did not work. Please try again.'; redraw(); }
   busy = false;
 });
-return { get on() { return on() }, get user() { return user() }, get agreed() { return agreed() }, start, buttons, config: A };
+return { token, get on() { return on() }, get user() { return user() }, get agreed() { return agreed() }, start, buttons, config: A };
 })();

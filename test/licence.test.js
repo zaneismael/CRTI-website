@@ -1,0 +1,8 @@
+// Licences are private papers: only real PDF, JPG or PNG files are taken, and the storage rules must keep them private.
+import test from 'node:test'; import assert from 'node:assert/strict'; import fs from 'node:fs'; import vm from 'node:vm';
+const read = f => fs.readFileSync(new URL('../' + f, import.meta.url), 'utf8'), b = { setTimeout() {} }; b.window = b; vm.createContext(b); vm.runInContext(read('licence.js'), b); const L = b.LICENCE;
+const pdf = [0x25, 0x50, 0x44, 0x46], jpg = [0xff, 0xd8, 0xff, 0xe0], png = [0x89, 0x50, 0x4e, 0x47];
+test('a file is judged by its contents, not its name', () => { assert.equal(L.typeOf(pdf), 'application/pdf'); assert.equal(L.typeOf(jpg), 'image/jpeg'); assert.equal(L.typeOf(png), 'image/png'); assert.match(L.check(10, [0x4d, 0x5a, 0, 0]), /PDF, JPG or PNG/); });
+test('empty and oversized files are refused', () => { assert.match(L.check(0, pdf), /empty/); assert.match(L.check(10485761, pdf), /10 MB/); assert.equal(L.check(10485760, pdf), ''); });
+test('an expired licence is noticed, and no date is allowed', () => { const d = new Date('2027-01-01T12:00:00Z'); assert.ok(L.past('2026-12-31', d)); assert.ok(!L.past('2027-01-01', d)); assert.ok(!L.past('', d)); });
+test('the storage is private, and a sender cannot mark a licence as checked', () => { const q = read('supabase/licences.sql'); assert.match(q, /'licences', 'licences', false/); assert.match(q, /enable row level security/); assert.match(q, /revoke all on public\.licences from anon/); assert.doesNotMatch(q, /to anon/); const g = q.match(/grant insert \(([^)]*)\)/)[1]; assert.doesNotMatch(g, /status|uid/); assert.doesNotMatch(q, /grant[^;]*update/i); });
