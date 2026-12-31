@@ -24,7 +24,7 @@ const NICHES = [
   ['marine', 'Water', 'Marine biology', 'REMORA sensors', ['Salinity', 35, .1, 1, ' ppt'], 'Timed observations and scored video', 'Models that recognize species and behaviour', 'Research groups and ocean monitoring firms'],
   ['dive', 'Water', 'Diving and underwater inspection', 'REMORA DiveBot sensors', ['Water at 12 m', 14.6, .3, 1, ' °C'], 'Depth, temperature and labelled footage', 'Inspection AI for hulls, piers and pipes', 'Inspection and survey companies'],
   ['rept', 'Animals', 'Reptiles and amphibians', 'DRACO sensors', ['Basking spot', 38.4, .5, 1, ' °C'], 'Heat, humidity, weight and shedding', 'Habitat controllers for zoos and breeders', 'Habitat equipment makers and zoos'],
-  ['vet', 'Animals', 'Veterinary practice', '', null, 'Teaching cases with names removed and the owner’s permission', 'Assistants that support vets', 'Veterinary software companies'],
+  ['vet', 'Animals', 'Veterinary practice, with RavenWard', '', null, 'Teaching cases with names removed and the owner’s permission', 'Assistants that support vets', 'Veterinary software companies'],
   ['horse', 'Animals', 'Horses and stables', 'Girth band, a concept', ['Heart rate', 35, 2, 0, ' bpm'], 'Stride, rest and training notes', 'Tools for trainers and stable managers', 'Equine technology companies'],
   ['bird', 'Animals', 'Birds and poultry', 'Smart perch, a concept', ['Weight', 412, 1, 0, ' g'], 'Weight, sound and visits', 'Flock monitoring for farms', 'Poultry technology companies'],
   ['pet', 'Animals', 'Cats and dogs', 'Light collar, a concept', ['Rest today', 11.2, .1, 1, ' h'], 'Movement, rest and behaviour', 'Tools for trainers and shelters', 'Pet technology companies'],

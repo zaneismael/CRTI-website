@@ -3,5 +3,6 @@
    The names match the products in store.js. "planning" is the planning session on the private intranet page. */
 window.CRTI_PAY = {
   planning: '',  // Private intranet planning session, CAD 250, one time
-  f1: ''         // RavenForge Pilot, CAD 1,500, one time
+  f1: '',        // RavenForge Pilot, CAD 1,500, one time
+  spon: ''       // Founding sponsor, CAD 50, every month
 };
