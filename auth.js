@@ -4,7 +4,7 @@
    Each button then appears by itself once that company is enabled in Supabase. No password ever passes through a CRTI page. */
 window.AUTH = (() => {
 'use strict';
-const A = { url: '', key: '',
+const A = { url: '', key: 'sb_publishable_6MvQdjBzH_dBYMu1YlnhRA_eDhrvAg9',
   mailOn: false, // email links need your own mail server in Supabase first
   terms: '2026-12-31' // change this date when the terms change, and members are asked to agree again
 };
