@@ -13,6 +13,7 @@ import { HTML as TESTERS, KITSHOP, match } from './testers.js';
 import { createMask, createTrace, lungs, breathingIn, PACE } from './mask.js';
 import { HTML as LOOK, mountLook } from './look.js';
 import { LINEUP, STREAM, createLineup } from './lineup.js';
+import { HEAR, createHear } from './hearing.js';
 
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
 /* REMORA's face: the ridged disc its namesake holds on with. It opens when REMORA speaks. */
@@ -26,7 +27,7 @@ const HTML = `
  <canvas class="rd-sea" tabindex="0" aria-label="Underwater view. Drag to look around. Arrow keys work the mask controller, A and D turn, W swims."></canvas>
  <canvas class="rd-mask" aria-hidden="true"></canvas>
  <div class="rd-intro"><p class="rd-brand" data-noi><img src="img/remora.svg" alt=""><span>REMORA DiveBot™<small>by CRTI</small></span></p><p class="rd-k" hidden></p><h1>Intelligence Beneath the Surface.</h1><p class="rd-what">Goggles that show your dive, a computer on your wrist that controls it, and an assistant that talks to you in your headphones.</p>
-  <div class="rd-row"><button type="button" class="gold" data-begin="1">Dive with voice and sound</button><button type="button" data-begin="0">Dive in silence</button></div><div class="rd-quiet"><button type="button" data-togear>See how it works</button><button type="button" data-tokits>Kits and prices</button></div><p class="rd-fine">Concept demonstration. Every reading is simulated, and no hardware has been built. Prototype tests will be in supervised pools only.</p></div>
+  <div class="rd-row"><button type="button" class="gold" data-begin="1">Dive with voice and sound</button><button type="button" data-begin="0">Dive in silence</button></div><div class="rd-quiet"><button type="button" data-togear>See how it works</button><button type="button" data-toaudio>How it talks to you</button><button type="button" data-tokits>Kits and prices</button></div><p class="rd-fine">Concept demonstration. Every reading is simulated, and no hardware has been built. Prototype tests will be in supervised pools only.</p></div>
  <div class="rd-top"><div class="rd-views" role="group" aria-label="Choose whose view you see">${[['diver', 'Goggles view'], ['buddy', 'Dive buddy'], ['boat', 'Boat observer']].map(([k, n]) => `<button type="button" data-view="${k}" aria-pressed="${k === 'diver'}">${n}</button>`).join('')}</div><span class="rd-tag">Simulated readings</span></div>
  <button type="button" class="rd-lock" hidden data-noi><i></i><span></span></button>
  <figure class="rd-eq" hidden><img src="img/dive-equalize.webp" alt="Example picture: a diver pinches the nose pocket of the mask to equalize" width="600" height="400"><figcaption><b>Equalize now</b><span>Pinch your nose. Blow gently. Stop if it hurts.</span></figcaption></figure>
@@ -46,6 +47,7 @@ const HTML = `
 </div>
 <div class="rd-w"><p class="rd-notice"><b>This is a concept demonstration.</b> All readings, animals and people are simulated. The hardware has not been made, medically validated or certified. The first prototypes are for research in supervised pools only, never open water. REMORA is meant to add to certified diving equipment, training and a buddy. It never replaces a dive computer, a pressure gauge or a decision made by a diver.</p></div>
 ${WORKS}
+${HEAR}
 ${LOOK}
 ${KITSHOP()}
 <section class="rd-w rd-twin"><div class="rd-tw"><canvas tabindex="0" aria-label="3D diver. Drag or use the left and right arrow keys to turn it."></canvas><div class="rd-pins"></div><div class="rd-tz"><button type="button" data-tturn="-1" aria-label="Turn left">◀</button><button type="button" data-tturn="1" aria-label="Turn right">▶</button><button type="button" data-tzoom="1.2" aria-label="Zoom in">+</button><button type="button" data-tzoom="0.83" aria-label="Zoom out">−</button></div></div>
@@ -232,6 +234,8 @@ export function mount(root, { app = false, only = '', reserve = () => { if (wind
   const io = new IntersectionObserver((e) => { shown = e[0].isIntersecting; if (!shown) window.speechSynthesis?.cancel(); if (started) sound.pause(document.hidden); kick(); }); io.observe(stage);
   import('./sea.js').then((m) => { if (dead) return; sea = m.createSea(cv, { calm }); sea.kit(kind); sea.st.view = started ? mode : 'chase'; sea.st.solo = !started; root.classList.add('ready'); }).catch((err) => { console.warn('3D view unavailable', err); root.classList.add('no-gl'); });
   try { twin = createTwin($('.rd-tw'), { calm, onPick: part }); twin.select('mask', false); } catch (err) { console.warn('3D view unavailable', err); root.classList.add('no-twin'); part(PARTS[0]); }
+  $('[data-toaudio]')?.addEventListener('click', () => $('.rd-hear')?.scrollIntoView({ block: 'start', behavior: calm ? 'auto' : 'smooth' }));
+  const ear = $('.rd-hear'); if (ear) createHear(ear, { see: (k) => { const l = $('.rd-line'); l.querySelector(`[data-item=${k}]`)?.click(); l.scrollIntoView({ block: 'start', behavior: calm ? 'auto' : 'smooth' }); } });
   kit(only || 'scuba'); if (!only) try { line3 = createLineup($('.rd-line'), { calm }); } catch (err) { console.warn('3D view unavailable', err); $('.rd-line').hidden = true; }
   look = mountLook($('.rd-look'));
   if (only) $('.wk').remove(); else gear = createWorks($('.wk'), { calm, sound });

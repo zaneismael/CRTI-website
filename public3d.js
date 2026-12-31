@@ -66,8 +66,8 @@ export function hall(T) {
 
 /* ---------- SPORA: the dish, its lid and the heated base. One unit is about 90 mm across, so 1 unit here is 9 cm. ---------- */
 export function dish(T) {
-  const root = G(), S = { st: 'grow', open: 0 }, R = rand(31), view = { c: V(0, .42, 0), r: 2.5 }, pins = [];
-  const glass = clear('#e8f6fa', .22), agar = std('#e9c96a', .85, 0, { transparent: true, opacity: .96 });
+  const root = G(), S = { st: 'grow', open: 0 }, R = rand(31), view = { c: V(0, .34, 0), r: 1.75 }, pins = [];
+  const glass = new THREE.MeshPhysicalMaterial({ color: '#eefaff', roughness: .03, transparent: true, opacity: .13, clearcoat: 1, depthWrite: false, side: 2 }), agar = new THREE.MeshPhysicalMaterial({ color: '#e2b04a', roughness: .16, clearcoat: .8, clearcoatRoughness: .08, emissive: '#7a4a10', emissiveIntensity: .22 });
   root.add(cyl(2.4, 2.45, .07, std('#141a1f', .7, .2), 0, -.035, 0, 80));
   /* heated base, with its own screen */
   const base = G(); base.add(cyl(.82, .86, .34, std('#20272d', .5, .5), 0, .17, 0, 72), cyl(.84, .84, .03, gold(), 0, .345, 0, 72), cyl(.78, .78, .02, std('#0c1216', .35, .6), 0, .36, 0, 72)); const sc = screen(.34, .2); sc.rotation.x = -.42; sc.position.set(0, .3, .76); base.add(sc, box(.4, .26, .03, dark(), 0, .3, .745)); root.add(base);
@@ -76,11 +76,11 @@ export function dish(T) {
   d.add(cyl(.7, .7, .02, std('#223038', .4, .3), 0, .01, 0, 72), cyl(.69, .69, .09, glass, 0, .07, 0, 72));
   const jelly = cyl(.665, .665, .055, agar, 0, .055, 0, 72); d.add(jelly);
   /* colonies, as little domes that grow */
-  const COL = []; for (let i = 0; i < 34; i++) { const a = R() * 6.3, rr = Math.sqrt(R()) * .58, bad = i > 29, m = std(bad ? '#7fbf6a' : '#f3ece0', .55, 0, { emissive: bad ? '#2c7d55' : '#000', emissiveIntensity: .25 }); const o = mesh(new THREE.SphereGeometry(.05, 18, 12), m, Math.cos(a) * rr, .082, Math.sin(a) * rr); o.scale.y = .55; d.add(o); COL.push({ o, bad, t: R(), s: .5 + R() * .9 }); }
+  const COL = []; for (let i = 0; i < 74; i++) { const a = R() * 6.3, rr = Math.sqrt(R()) * .58, bad = i > 67, m = new THREE.MeshPhysicalMaterial({ color: bad ? '#6f9d58' : ['#f6efdf', '#efe2c4', '#fbf6ea'][i % 3], roughness: bad ? .8 : .28, clearcoat: bad ? 0 : .7, clearcoatRoughness: .2 }); const o = mesh(new THREE.SphereGeometry(.034 + (i * 37 % 11) * .003, 28, 18), m, Math.cos(a) * rr, .082, Math.sin(a) * rr); o.scale.y = .55; if (!bad && i % 3 === 0) { const h = mesh(new THREE.SphereGeometry(.052, 28, 12), new THREE.MeshPhysicalMaterial({ color: '#fff7e2', roughness: .3, transparent: true, opacity: .34 })); h.scale.y = .42; o.add(h); } d.add(o); COL.push({ o, bad, t: R(), s: .5 + R() * .9 }); }
   /* the lid: a lens-free imager looking straight down, and a light above it */
   const lid = G(); lid.position.y = .37; root.add(lid);
-  lid.add(cyl(.72, .72, .1, glass, 0, .19, 0, 72), cyl(.72, .72, .025, std('#2b3842', .4, .5), 0, .245, 0, 72), cyl(.3, .3, .07, gold(), 0, .29, 0, 48), cyl(.17, .17, .05, std('#0a1014', .1, .4), 0, .33, 0, 40));
-  const ring = mesh(new THREE.TorusGeometry(.5, .016, 10, 80).rotateX(PI / 2), led(), 0, .25, 0); lid.add(ring, box(.1, .05, .22, dark(), .55, .27, 0));
+  { const wall = new THREE.Mesh(new THREE.CylinderGeometry(.725, .725, .1, 96, 1, true), glass), top = new THREE.Mesh(new THREE.CircleGeometry(.725, 96).rotateX(-PI / 2), glass); wall.position.y = .19; top.position.y = .24; const rim = mesh(new THREE.TorusGeometry(.725, .013, 12, 120).rotateX(PI / 2), gold(), 0, .24, 0); lid.add(wall, top, rim); for (const a of [0, PI / 2]) { const b = box(1.44, .022, .05, std('#1d252b', .35, .5), 0, .262, 0); b.rotation.y = a + PI / 4; lid.add(b); } lid.add(cyl(.17, .185, .06, std('#1d252b', .35, .5), 0, .285, 0, 64), cyl(.176, .176, .012, gold(), 0, .312, 0, 64), cyl(.09, .09, .03, std('#05080a', .05, .3), 0, .325, 0, 48)); }
+  const ring = mesh(new THREE.TorusGeometry(.2, .009, 12, 96).rotateX(PI / 2), led(), 0, .262, 0); lid.add(ring);
   /* gas and power lines */
   const line = (pts, c, r = .028) => { const cv = new THREE.CatmullRomCurve3(pts.map(p => V(...p))); root.add(mesh(new THREE.TubeGeometry(cv, 60, r, 10), std(c, .6, .1))); return cv; };
   line([[-.8, .18, .1], [-1.4, .22, .3], [-2.1, .1, .5]], '#4a6f7c'); line([[.8, .12, -.1], [1.5, .14, -.4], [2.2, .06, -.6]], '#333c43');
@@ -90,7 +90,7 @@ export function dish(T) {
   L.tmp = sens('tmp', [.95, .42, .5], (g, l) => { g.add(box(.17, .22, .07, gold(), 0, 0, 0), box(.1, .05, .02, l, 0, .07, .046), cyl(.02, .02, .5, steel(), 0, -.3, 0)); });
   const T0 = { grow: 1, cont: 1, dry: 1, cold: 1 };
   return { root, S, view, pins, waits: () => [], set(o) { Object.assign(S, o); const bad = S.st === 'cont'; COL.forEach(c => { c.o.visible = !c.bad || bad; }); lid.position.y = .37 + (S.open ? .55 : 0); agar.color.set(S.st === 'dry' ? '#d9b558' : '#e9c96a'); const c = COL_C[S.st] || COL.ok; ring.material.emissive.set(c); for (const k in L) if (L[k].material) L[k].material.emissive.set(c); },
-    tick(t) { const k = S.st === 'cold' ? .25 : S.st === 'dry' ? .5 : 1, g = Math.min(1, (t * .05 * k) % 1.6); COL.forEach(c => { const v = Math.max(.06, Math.min(1, (g - c.t * .5) * c.s * 1.6)); c.o.scale.set(v, v * .55, v); }); ring.material.emissiveIntensity = .7 + Math.sin(t * 2.4) * .25; } };
+    tick(t) { const k = S.st === 'cold' ? .25 : S.st === 'dry' ? .5 : 1, g = Math.min(1, (t * .05 * k + .45) % 1.6); COL.forEach(c => { const v = Math.max(.06, Math.min(1, (g - c.t * .5) * c.s * 1.6)); c.o.scale.set(v, v * .55, v); }); ring.material.emissiveIntensity = .7 + Math.sin(t * 2.4) * .25; } };
 }
 const COL_C = { grow: COL.ok, cont: COL.bad, dry: COL.warn, cold: COL.warn };
 

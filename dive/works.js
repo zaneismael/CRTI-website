@@ -1,6 +1,7 @@
 /* See it work: short played examples of the clip-on kit, the cap and sound, and what the goggles and the dive computer show.
    EX is plain data. Every step sets the scene, the readings, and one plain explanation. All readings are invented. */
 import * as THREE from './three.module.min.js';
+import { enrich, room } from './real.js';
 import { buildDiver, ANCHOR, clamp, rim } from './models.js';
 import { createMask } from './mask.js';
 import { clock } from './sensors.js';
@@ -125,7 +126,7 @@ export function createWorks(root, { calm, sound }) {
   /* ---------- the studio: gear, clips and cap ---------- */
   function studio() {
     let R3; const cv = $('.wk-stu'); try { R3 = new THREE.WebGLRenderer({ canvas: cv, antialias: true, alpha: true }); } catch { box.classList.add('flat'); return null; }
-    R3.toneMapping = THREE.ACESFilmicToneMapping; R3.toneMappingExposure = 1.3; const sc = new THREE.Scene(), cam = new THREE.PerspectiveCamera(30, 1, .02, 20), d = buildDiver({ glow: .28 }), U = d.userData; U.kit('scuba'); sc.add(d); sc.add(new THREE.HemisphereLight('#d8f4fb', '#142a35', 2.1)); for (const [c, i, ...p] of [['#fff3df', 3.6, 2, 3.4, 4], ['#59dcee', 2.6, -4, 1.6, -3], ['#b4d8ff', 2, 3, 1, -4]]) { const l = new THREE.DirectionalLight(c, i); l.position.set(...p); sc.add(l); }
+    R3.toneMapping = THREE.ACESFilmicToneMapping; R3.toneMappingExposure = 1.3; const sc = new THREE.Scene(), cam = new THREE.PerspectiveCamera(30, 1, .02, 20), d = buildDiver({ glow: .28 }), U = d.userData; U.kit('scuba'); sc.add(d); sc.environment = room(R3); sc.environmentIntensity = .6; enrich(d, { s: .1 }); sc.add(new THREE.HemisphereLight('#d8f4fb', '#142a35', 1.2)); for (const [c, i, ...p] of [['#fff3df', 3.6, 2, 3.4, 4], ['#59dcee', 2.6, -4, 1.6, -3], ['#b4d8ff', 2, 3, 1, -4]]) { const l = new THREE.DirectionalLight(c, i); l.position.set(...p); sc.add(l); }
     const DIR = { harness: [.1, .1, 1], pressure: [.5, .1, 1], heart: [-.15, -.1, 1], reader: [.35, -.15, 1], temperature: [.7, -.1, .8], controller: [-.45, .1, 1], processor: [-.7, .1, -1], port: [-.8, .5, .6], cable: [-.8, .3, .4], mask: [0, .1, 1], camera: [0, .1, 1], watch: [-.7, .1, .9], audio: [1, .1, -.2] };
     const P = {}; for (const [k, o] of Object.entries(U.parts)) P[k] = { o, base: o.position.clone(), dir: V(...DIR[k]).normalize(), at: 0, want: 0 };
     /* ordinary mask stays; the display camera and cable are ours */

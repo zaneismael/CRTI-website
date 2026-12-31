@@ -1,6 +1,7 @@
 /* Gear up: a walk through the clip-on kit as if the hardware were here. Every connection is simulated.
    STEPS is plain data. Each step lights its parts, turns the model and says one line. */
 import * as THREE from './three.module.min.js';
+import { enrich, room } from './real.js';
 import { buildDiver, ANCHOR, clamp, rim } from './models.js';
 export const STEPS = [
   { do: 'Hold Select on the strap', where: 'Controller, right shoulder strap', see: 'controller', on: ['controller', 'processor'], say: 'Good morning. REMORA is awake, and the battery is at 96 percent.', done: 'Controller and processor on' },
@@ -17,7 +18,7 @@ export function createGear(root, { calm, speak, fx, dive }) {
   // the person becomes a hologram, so the gear stands out
   const ghost = rim({ color: '#0a3542', roughness: .6, transparent: true, opacity: .2, depthWrite: false }, '#4fe3f2', .9); d.traverse((o) => { if (U.body.includes(o.material)) o.material = ghost; });
   const OFF = new THREE.Color('#20323a'), ON = new THREE.Color('#62ecff'); for (const [k, o] of Object.entries(U.parts)) { const m = new THREE.MeshBasicMaterial({ color: OFF }); let hit = 0; o.traverse((q) => { if (q.material === U.light) { q.material = m; hit = 1; } }); lamps[k] = { m, on: 0, v: 0, hit }; } U.parts.cable.visible = false; U.light.color.copy(OFF); const trim = { on: 0, v: 0 };
-  S.add(new THREE.HemisphereLight('#aeeaf5', '#0a1d28', 1.7)); for (const [c, i, ...p] of [['#fff1d6', 3.2, 2, 3, 4], ['#4fe3f2', 3, -4, 1, -3], ['#9ccfff', 2, 3, 1, -4]]) { const l = new THREE.DirectionalLight(c, i); l.position.set(...p); S.add(l); }
+  S.add(new THREE.HemisphereLight('#aeeaf5', '#0a1d28', 1)); for (const [c, i, ...p] of [['#fff1d6', 3.2, 2, 3, 4], ['#4fe3f2', 3, -4, 1, -3], ['#9ccfff', 2, 3, 1, -4]]) { const l = new THREE.DirectionalLight(c, i); l.position.set(...p); S.add(l); }
   const frame = (now) => { raf = 0; if (dead || !canvas.isConnected) return; const w = canvas.clientWidth, h = canvas.clientHeight; if (w && (w !== W || h !== H)) { W = w; H = h; R.setPixelRatio(Math.min(2, devicePixelRatio || 1)); R.setSize(w, h, false); cam.aspect = w / h; cam.updateProjectionMatrix(); } const t = now / 1000;
     if (want !== null) { yaw += (want - yaw) * .07; if (Math.abs(want - yaw) < .004) want = null; } else if (!calm && !drag && !at) yaw += .003; g.rotation.y = yaw; cam.position.set(0, .22, 2.35 / Math.min(1, cam.aspect * 1.05)); cam.lookAt(0, .05, 0);
     for (const l of [...Object.values(lamps), trim]) { l.v += (l.on - l.v) * .06; const c = l.m ? l.m.color : U.light.color; c.copy(OFF).lerp(ON, l.v * (.86 + .14 * Math.sin(t * 2.4))); }
@@ -33,7 +34,7 @@ export function createGear(root, { calm, speak, fx, dive }) {
   root.addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b) return; if ('gear' in b.dataset) next(); else if ('gearReset' in b.dataset) reset(); else if (b.dataset.gturn) { want = yaw + b.dataset.gturn * .8; kick(); } });
   canvas.addEventListener('pointerdown', (e) => { drag = [e.clientX, yaw]; want = null; canvas.setPointerCapture(e.pointerId); }); canvas.addEventListener('pointermove', (e) => { if (drag) yaw = drag[1] + (e.clientX - drag[0]) * .009; }); for (const n of ['pointerup', 'pointercancel']) canvas.addEventListener(n, () => { drag = null; });
   paint(); said.textContent = 'The gear is off.';
-  try { R = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true }); R.toneMapping = THREE.ACESFilmicToneMapping; R.toneMappingExposure = 1.25; } catch { root.classList.add('flat'); }
+  try { R = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true }); R.toneMapping = THREE.ACESFilmicToneMapping; R.toneMappingExposure = 1.25; S.environment = room(R); S.environmentIntensity = .55; enrich(d, { s: .1 }); } catch { root.classList.add('flat'); }
   const io = new IntersectionObserver((e) => { seen = e[0].isIntersecting; kick(); }); io.observe(canvas); document.addEventListener('visibilitychange', kick);
   return { dispose: () => { dead = true; timers.forEach(clearTimeout); io.disconnect(); document.removeEventListener('visibilitychange', kick); cancelAnimationFrame(raf); S.traverse((o) => { o.geometry?.dispose(); o.material?.dispose?.(); }); if (R) { R.dispose(); R.forceContextLoss(); } } };
 }

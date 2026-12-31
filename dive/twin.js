@@ -1,5 +1,6 @@
 /* The digital diver: turn it, tap a part, see how that part talks to the REMORA processor. */
 import * as THREE from './three.module.min.js';
+import { enrich, room } from './real.js';
 import { buildDiver, ANCHOR, clamp } from './models.js';
 export const PARTS = [
   ['mask', 'HUD goggles', 'A waterproof dive mask with a small clear display in the corner. The assistant’s answers appear there. It keeps a nose pocket, so you can still equalize.', '', '', 'New hardware. Concept only.'],
@@ -25,7 +26,7 @@ export const KITS = {
 export function createTwin(root, { calm, onPick }) {
   const canvas = root.querySelector('canvas'), pins = root.querySelector('.rd-pins'); let R; R = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true }); R.toneMapping = THREE.ACESFilmicToneMapping; R.toneMappingExposure = 1.2;
   const S = new THREE.Scene(), cam = new THREE.PerspectiveCamera(30, 1, .1, 30), g = new THREE.Group(), d = buildDiver({ glow: 1.5 }); S.add(g); g.add(d); d.position.y = -.9; d.userData.legs.forEach((l, i) => { l.rotation.z = (i ? -1 : 1) * .05; });
-  S.add(new THREE.HemisphereLight('#9fe8f7', '#0a1d28', 1.5)); for (const [c, i, ...p] of [['#fff1d6', 2.8, 3, 4, 4], ['#4fe3f2', 3, -4, 1, -3], ['#3a7bd0', 2, 3, 0, -4]]) { const l = new THREE.DirectionalLight(c, i); l.position.set(...p); S.add(l); }
+  S.environment = room(R); S.environmentIntensity = .6; enrich(d, { s: .1 }); S.add(new THREE.HemisphereLight('#9fe8f7', '#0a1d28', .8)); for (const [c, i, ...p] of [['#fff1d6', 2.8, 3, 4, 4], ['#4fe3f2', 3, -4, 1, -3], ['#3a7bd0', 2, 3, 0, -4]]) { const l = new THREE.DirectionalLight(c, i); l.position.set(...p); S.add(l); }
   const ring = (r, o) => { const m = new THREE.Mesh(new THREE.RingGeometry(r, r + .006, 90).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: '#5fe0f0', transparent: true, opacity: o, side: THREE.DoubleSide })); m.position.y = -.98; g.add(m); return m; }; ring(.5, .7); ring(.62, .3); ring(.8, .14);
   const at = (k) => new THREE.Vector3(...ANCHOR[k]).add(new THREE.Vector3(0, -.9, 0)), hub = at('processor'), flows = PARTS.filter((p) => p[0] !== 'processor').map(([k]) => { const a = at(k), out = a.clone().setY(0).normalize(), mid = a.clone().lerp(hub, .5); mid.x += (a.x < 0 ? -1 : 1) * .3; mid.y += .1; const c = new THREE.CubicBezierCurve3(a, a.clone().addScaledVector(out, .12).add(new THREE.Vector3((a.x < 0 ? -1 : 1) * .2, 0, 0)), mid.clone().setZ(-.35), hub), line = new THREE.Mesh(new THREE.TubeGeometry(c, 50, .0022, 5), new THREE.MeshBasicMaterial({ color: '#5fe0f0', transparent: true, opacity: .4, depthTest: true })), dots = Array.from({ length: 4 }, () => { const m = new THREE.Mesh(new THREE.SphereGeometry(.0085, 8, 8), new THREE.MeshBasicMaterial({ color: '#eaffff' })); g.add(m); return m; }); g.add(line); return { k, c, line, dots, back: ['mask', 'audio'].includes(k) }; });
   pins.innerHTML = PARTS.map((p, i) => `<button type="button" data-part="${p[0]}" aria-label="${p[1]}" data-noi>${i + 1}</button>`).join('');

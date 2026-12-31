@@ -126,7 +126,7 @@ export const chromisGeo = () => merge([loft(.16, (u) => .014 * bell(u * .95 + .0
 /* ---------- the diver: standing, facing +z, about 1.8 m tall ---------- */
 export function rim(o, col = '#4fe3f2', k = 1) {
   const m = new THREE.MeshStandardMaterial(o); m.onBeforeCompile = (s) => { s.fragmentShader = s.fragmentShader.replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>\n float fr = pow(1. - abs(dot(normalize(vViewPosition), normal)), 3.); totalEmissiveRadiance += vec3(${C(col).toArray().map((x) => x.toFixed(3)).join()}) * fr * ${k.toFixed(2)};`); };
-  m.customProgramCacheKey = () => col + k; return m;
+  m.customProgramCacheKey = () => col + k; m.userData.over = 1; return m;
 }
 export function buildDiver({ glow = .8, accent = '#d9b477', pose = 'rest' } = {}) {
   const g = new THREE.Group(), suit = rim({ color: '#1a242d', roughness: .62, metalness: .15 }, '#4fe3f2', glow), vest = rim({ color: '#0c1218', roughness: .5, metalness: .3 }, '#4fe3f2', glow * .8), gold = rim({ color: accent, roughness: .28, metalness: .85 }, '#ffe2a8', .5), steel = rim({ color: '#90a0a8', roughness: .3, metalness: .85 }, '#bff4ff', .5), rubber = rim({ color: '#090c0f', roughness: .8 }, '#4fe3f2', glow * .5), light = new THREE.MeshBasicMaterial({ color: '#62ecff' }), skin = rim({ color: '#b98562', roughness: .7 }, '#4fe3f2', .2);

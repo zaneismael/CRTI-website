@@ -1,5 +1,6 @@
 /* One simulated sea, three ways to see it: 'diver' (first person), 'boat' (cutaway for the observer on the surface), 'buddy' (through the buddy's mask). */
 import * as THREE from './three.module.min.js';
+import { enrich } from './real.js';
 import * as M from './models.js';
 const V = (x, y, z) => new THREE.Vector3(x, y, z), C = (c) => new THREE.Color(c), { rand, clamp } = M, TAU = Math.PI * 2;
 export const bearing = (dx, dz) => (Math.atan2(dx, -dz) * 180 / Math.PI + 360) % 360;
@@ -101,7 +102,7 @@ export function createSea(canvas, { calm = false } = {}) {
       const hub = V(vessel.position.x - 3.2, -1.25, vessel.position.z + .5); draw2(lines[0], hub, st.pos); draw2(lines[1], hub, palPos); draw2(lines[2], st.pos, palPos); lines.forEach((l) => l.visible = true); ping.position.lerpVectors(st.pos, hub, (t * .5) % 1); }
     else { me.scale.setScalar(1); pal.scale.setScalar(1); if (st.view === 'buddy') { cam.position.copy(palPos); cam.position.y += .25 + Math.sin(t * .6) * .04 * sway; cam.lookAt(st.pos.x + .1, st.pos.y - .1, st.pos.z); } else if (st.view === 'chase') { const a = yaw + st.orb, tall = W < H ? 1.25 : 1; cam.position.set(st.pos.x + Math.sin(a) * st.dist * tall, Math.min(-.25, st.pos.y + st.lift + Math.sin(t * .5) * .05 * sway), st.pos.z - Math.cos(a) * st.dist * tall); cam.position.y = Math.max(cam.position.y, bedAt(cam.position.x, cam.position.z) + .5); cam.lookAt(st.pos.x, st.pos.y, st.pos.z); if (W > H) cam.translateX(-st.side); cam.translateY(-st.drop); } else { cam.position.set(st.pos.x, st.pos.y + Math.sin(t * .7) * .05 * sway, st.pos.z); cam.lookAt(cam.position.x + fwd.x, cam.position.y + fwd.y, cam.position.z + fwd.z); cam.rotateZ((Math.sin(t * .45) * .012 + clamp(st.yaw - yaw, -.4, .4) * -.12) * sway); }
       dome.position.copy(cam.position); top.material.uniforms.eye.value.copy(cam.position); torch.position.copy(cam.position).addScaledVector(fwd, .4); shafts.position.set(cam.position.x, 0, cam.position.z); shafts.children.forEach((m) => { m.rotation.set(0, Math.atan2(-m.position.x, -m.position.z), m.userData.tilt); }); motes.position.set(0, 0, 0); const cp = cam.position; for (let i = 0; i < NM; i++) for (let a = 0; a < 3; a++) { const v = a ? a > 1 ? cp.z : cp.y : cp.x; let q = mp[i * 3 + a] + (a === 1 ? -dt * .06 : Math.sin(t * .3 + i) * dt * .05); while (q - v > 8) q -= 16; while (v - q > 8) q += 16; mp[i * 3 + a] = q; } motes.geometry.attributes.position.needsUpdate = true; }
-    vessel.position.y = Math.sin(t * .8) * .09; vessel.rotation.z = Math.sin(t * .6) * .02; vessel.visible = true; R.render(S, c); st.cam = c;
+    vessel.position.y = Math.sin(t * .8) * .09; vessel.rotation.z = Math.sin(t * .6) * .02; vessel.visible = true; if (!S.userData.real) { S.userData.real = 1; enrich(S, { s: .3 }); } R.render(S, c); st.cam = c;
   }
   /* where something is on screen, 0 to 1, or null when behind */
   const project = (p) => { const q = p.clone().project(st.cam || cam); return q.z > 1 ? null : { x: q.x / 2 + .5, y: .5 - q.y / 2 }; };
