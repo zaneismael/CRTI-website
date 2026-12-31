@@ -114,8 +114,8 @@ document.head.append(Object.assign(document.createElement('style'), { textConten
 document.addEventListener('click', e => { const g = e.target.closest('[data-go]'), t = g && document.getElementById(g.dataset.go), d = t && t.closest('details'); if (d) d.open = true; }, true);
 const more = (t, l, h) => `<details class="hmore"><summary class="w"><span>${t}<small>${l}</small></span></summary>${h}</details>`;
 const home = () => `<section class="rh"><div><h1>Where intelligence meets life.</h1><p>CRTI builds Citadel Raven: one app where an AI reads your instruments live and a network of keepers, divers, vets and researchers answers back. Every project below plugs into it.</p><p class="rhb"><a class="btn go" href="#devices">Find your device</a><a class="btn" href="#join">Join The Citadel</a><button type="button" class="btn" data-go="joincit">Contribute to it</button></p></div><img src="art/hero.svg" alt="A raven perched on a citadel, in front of a golden arch" width="3008" height="1624" fetchpriority="high"></section>
-${REEL.html()}
 ${GLOBEBAND.html()}
+${REEL.html()}
 <div class="rb alt" id="joincit"><div class="w stack"><h2>Join The Citadel. Bring what you know.</h2>${window.GATES.strip()}<p>The Citadel is a closed network. Every member adds something, and every addition helps the next person. Choose how you would contribute.</p>${window.CONTRIBAS.cards()}<p>Own a device, and it does most of the contributing for you. <a href="#contribute">See how</a>.</p><p class="s mut">You can join today. Sharing readings and cases is planned and not running yet. Nothing would be shared until you choose it, and member cases would stay apart from anything found on the web.</p></div></div>
 ${window.DEVICES.front()}${window.TOOLS.front()}
 ${showcase()}

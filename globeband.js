@@ -1,5 +1,5 @@
 /* globeband.js — the ravens crossing the world, directly above Join The Citadel.
-   Invented places until real members join. Uses ARMILLARY. */
+   Invented places until real members join. Uses RAVENS. */
 (() => {
   const P = [
     ['tor', -79.4, 43.7, 'Oakville', 'CRTI', 'gold'], ['van', -123.1, 49.3, 'Vancouver', 'Reef keeper', 'aqua'],
@@ -11,12 +11,6 @@
     ['sin', 103.8, 1.35, 'Singapore', 'Breeder', 'aqua'], ['tky', 139.7, 35.7, 'Tokyo', 'Koi keeper', 'aqua'],
     ['syd', 151.2, -33.9, 'Sydney', 'Dive supervisor', 'gold'], ['osl', 10.7, 59.9, 'Oslo', 'Cold-water diver', 'ivory']
   ].map(p => ({ id: p[0], lon: p[1], lat: p[2], name: p[3], sub: p[4], tone: p[5] }));
-  const PAIRS = [
-    ['tor', 'syd'], ['lon', 'cpt'], ['tky', 'van'], ['amm', 'mad'], ['rio', 'acc'], ['sin', 'mum'],
-    ['tor', 'lon'], ['nyc', 'bog'], ['osl', 'tky'], ['dxb', 'sin'], ['cpt', 'syd'], ['van', 'nyc'],
-    ['mad', 'acc'], ['bog', 'rio'], ['mum', 'dxb'], ['tor', 'osl']
-  ];
-  let api = null, tick = null, k = 0;
   const html = () => `<section class="gb" id="gb"><div class="w gb-w">
 <div class="gb-t"><span class="gb-k">The Citadel</span><h2>Ravens carry what you choose, and nothing else.</h2>
 <p>A keeper in one country asks a question. Somewhere else, a vet, a researcher or someone keeping the same animal has already answered it. The Citadel is how those two find each other, and the record of it comes back to both.</p>
@@ -24,17 +18,12 @@
 <p class="gb-r"><a class="btn go" href="#join">Join The Citadel</a><a class="btn" href="#network">See how a match happens</a></p>
 <p class="s mut">Drag the globe. The places on it are invented until real members join.</p></div>
 <div class="gb-g" id="gbg"></div></div></section>`;
+  /* the same raven globe as the Join pop-up and the Citadel Raven app */
   const after = () => {
-    const el = document.getElementById('gbg'); if (!el || !window.ARMILLARY) return;
-    clearInterval(tick); k = 0;
-    const set = () => PAIRS.slice(0, 4).map((_, i) => PAIRS[(k + i * 3) % PAIRS.length]).map(p => [p[0], p[1], 'gold']);
-    api = ARMILLARY(el, { places: P, arcs: set(), focus: 'tor', tex: 'tex/', onPick: id => { const p = P.find(x => x.id === id); if (p) api.set({ places: P.map(q => ({ ...q, label: q.id === id })), focus: id, arcs: set() }); } });
-    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-    const io = new IntersectionObserver(es => es.forEach(e => {
-      clearInterval(tick); tick = null;
-      if (e.isIntersecting) tick = setInterval(() => { k = (k + 1) % PAIRS.length; api && api.set({ arcs: set() }); }, 2600);
-    }), { threshold: 0.2 });
-    io.observe(el);
+    const el = document.getElementById('gbg'); if (!el || !window.RAVENS) return;
+    const R = RAVENS.mount(el, { places: P, onPick: id => R.set(P.map(q => ({ ...q, label: q.id === id })), id) });
+    R.mark.setAttribute('aria-label', 'Citadel Raven: open The Citadel'); R.mark.onclick = () => window.GATE?.open();
+    const io = new IntersectionObserver(es => es.forEach(e => { if (!el.isConnected) { R.idle(false); io.disconnect(); return; } R.idle(e.isIntersecting); }), { threshold: 0.2 }); io.observe(el);
   };
   document.head.append(Object.assign(document.createElement('style'), {
     textContent: `.gb{padding:clamp(28px,3.4vw,52px) 0 0}
@@ -48,8 +37,8 @@
 .gb-l li::before{content:'';position:absolute;left:0;top:.62em;width:6px;height:6px;border-radius:50%;background:#d6af6a}
 .gb-l b{color:#eef1f4;font-weight:600}
 .gb-r{display:flex;flex-wrap:wrap;gap:10px;margin:8px 0 0}
-.gb-g{min-height:clamp(340px,38vw,500px);position:relative}
-@media(max-width:860px){.gb-w{grid-template-columns:minmax(0,1fr)}.gb-g{min-height:330px;order:-1}.gb-r .btn{flex:1 1 auto;text-align:center}}`
+.gb-g{height:clamp(380px,42vw,560px);position:relative}
+@media(max-width:860px){.gb-w{grid-template-columns:minmax(0,1fr)}.gb-g{height:380px;order:-1}.gb-r .btn{flex:1 1 auto;text-align:center}}`
   }));
   window.GLOBEBAND = { html, after };
 })();

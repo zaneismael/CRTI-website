@@ -18,9 +18,15 @@ window.CRTI_PAY = {
   // Breeding on request. In Stripe choose "Customers choose what to pay". Only people with a written quote use it.
   breed: '',     // Breeding request, the agreed amount, one time
   // Device pre-orders. In Stripe, turn on "Collect customers' addresses: billing and shipping" for each one.
-  nano: '',      // REMORA Nano, CAD 399, one time
-  standard: '',  // REMORA Standard, CAD 899, one time
-  pro: '',       // REMORA Pro, CAD 1,499, one time
-  scout: '',     // DRACO Scout, CAD 299, one time
-  marsh: ''      // DRACO Marsh, CAD 379, one time
+  nano: '',      // REMORA Nano, CAD 649, one time
+  standard: '',  // REMORA Standard, CAD 1,249, one time
+  pro: '',       // REMORA Pro, CAD 1,999, one time
+  scout: '',     // DRACO Scout, CAD 449, one time
+  marsh: '',     // DRACO Marsh, CAD 599, one time
+  spora: '',     // CRTI Smart Petri Dish, CAD 1,690, one time
+  scope: '',     // CRTI Smart Microscope, CAD 2,390, one time
+  labkit: ''     // CRTI Culture Kit, CAD 3,790, one time
 };
+/* One checkout for the whole cart. After supabase/functions/checkout is deployed, put its address here, such as
+   https://YOUR-PROJECT.supabase.co/functions/v1/checkout. While it is empty, the cart uses the single links above. */
+window.CRTI_CHECKOUT = '';

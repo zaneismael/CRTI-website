@@ -175,12 +175,12 @@ const WHY = {
 const account = id => { const a = ACC[id] || ['Member']; return { title: a[0], log: a[1] || WORK[0], fields: a[2] || WORK[1], why: WHY[id] || '' }; };
 /* Devices. The prices match store.js, and a test checks it. "sale" is off for dive gear: a person's life can depend on it, so testers prove it first. */
 const DEVICES = {
-  nano: { name: 'REMORA Nano', price: 399, when: 'the second half of 2027', reads: 'Water temperature, level, leaks and movement', for: ['fish', 'service', 'school', 'exotic'], sale: true },
-  standard: { name: 'REMORA Standard', price: 899, when: 'late 2027 to early 2028', reads: 'Everything in Nano, with salinity, pH and a microscope', for: ['fish', 'marine', 'breed', 'store', 'service', 'public', 'coral', 'hatch', 'aquap', 'lab', 'waterq', 'venue'], sale: true },
-  pro: { name: 'REMORA Pro', price: 1499, when: 'the first half of 2028', reads: 'Everything in Standard, with a second camera and dosing', for: ['marine', 'aqua', 'breed', 'store', 'public', 'coral', 'hatch', 'aquap', 'lab', 'venue'], sale: true },
-  scout: { name: 'DRACO Scout', price: 299, when: 'the second half of 2027', reads: 'Basking heat, the cool end and humidity', for: ['rept', 'breed', 'school', 'zoo', 'exotic', 'vet', 'rstore', 'rescue', 'insect', 'terr'], sale: true },
-  marsh: { name: 'DRACO Marsh', price: 379, when: 'late 2027 to early 2028', reads: 'Air, water, humidity, level and leaks', for: ['rept', 'zoo', 'exotic', 'rstore', 'rescue', 'amph', 'terr'], sale: true },
-  dive: { name: 'REMORA DiveBot sensor kit', price: 899, when: 'the first half of 2028', reads: 'Depth, water temperature, heart rate and breathing', for: ['dive'], sale: false }
+  nano: { name: 'REMORA Nano', price: 649, when: '8 to 12 weeks after a run closes', reads: 'Water temperature, level, leaks and movement', for: ['fish', 'service', 'school', 'exotic'], sale: true },
+  standard: { name: 'REMORA Standard', price: 1249, when: '8 to 12 weeks after a run closes', reads: 'Everything in Nano, with salinity, pH and a microscope', for: ['fish', 'marine', 'breed', 'store', 'service', 'public', 'coral', 'hatch', 'aquap', 'lab', 'waterq', 'venue'], sale: true },
+  pro: { name: 'REMORA Pro', price: 1999, when: '8 to 12 weeks after a run closes', reads: 'Everything in Standard, with a second camera and dosing', for: ['marine', 'aqua', 'breed', 'store', 'public', 'coral', 'hatch', 'aquap', 'lab', 'venue'], sale: true },
+  scout: { name: 'DRACO Scout', price: 449, when: '8 to 12 weeks after a run closes', reads: 'Basking heat, the cool end and humidity', for: ['rept', 'breed', 'school', 'zoo', 'exotic', 'vet', 'rstore', 'rescue', 'insect', 'terr'], sale: true },
+  marsh: { name: 'DRACO Marsh', price: 599, when: '8 to 12 weeks after a run closes', reads: 'Air, water, humidity, level and leaks', for: ['rept', 'zoo', 'exotic', 'rstore', 'rescue', 'amph', 'terr'], sale: true },
+  dive: { name: 'REMORA DiveBot sensor kit', price: 1349, when: '8 to 12 weeks after a run closes', reads: 'Depth, water temperature, heart rate and breathing', for: ['dive'], sale: false }
 };
 /* Tools: ideas with a working demonstration in tools.js. No price here, because none has been built. "soft" is a program, made to order through RavenForge. */
 const IDEA = 'A concept. No device has been built, and it is not on sale.', ORDER = 'Made to order through RavenForge, on a system you control. The demonstration here is a small sample of it.';
@@ -251,5 +251,11 @@ for (const [k, l] of [['expert', 'eng med code invest money data cyber insure es
 const market = id => { const n = niche(id); if (!n.sell) return null; const k = KIND[id] || 'cost', [lo, hi, qty, unit, say, src] = PAID[k], low = lo * qty, high = hi * qty, mid = Math.round((low + high) / 2); return { kind: k, qty, unit, say, src, low, high, mid, ...split(mid) }; };
 /* the CRTI product a person contributes through */
 const via = id => { if (id === 'law') return 'HAMMURABI OS'; if (id === 'navy') return 'REMORA DiveBot DEEPWARD'; if (id === 'vet') return 'RavenWard'; const n = niche(id), m = /^(REMORA DiveBot|REMORA or DRACO|DRACO or REMORA|REMORA|DRACO)/.exec(n.kit); return m ? m[1] : tools(id)[0]?.name || 'your own notes'; };
-return { market, via, TOOLS, tools, WHY, ACC, account, DEVICES, devices, logs, FEE, NOTE, RATE, FULL, POOL, value, days, NICHES, niche, points, RARE, DOCS, worth, split, reading };
+/* How far a match can be trusted. Sensor records and hand-entered records are kept apart, and a sensor day counts for more than a typed record.
+   live: days of device readings, hand: records typed in. With no device data at all, confidence never goes above 60%. Our own rule, to be tested. */
+const HANDW = .4, HANDCAP = 60;
+const confidence = (live, hand) => { const v = Math.min(live > 0 ? 95 : HANDCAP, Math.round(100 * (1 - Math.exp(-(live + hand * HANDW) / 20)))); return { v, word: v >= 70 ? 'high' : v >= 40 ? 'medium' : 'low', why: `${live} ${live === 1 ? 'day' : 'days'} of sensor data, ${hand} hand-entered ${hand === 1 ? 'record' : 'records'}` }; };
+/* invented record counts behind the three example matches of every niche */
+const BEHIND = [[46, 6], [3, 14], [18, 9]];
+return { confidence, HANDW, HANDCAP, BEHIND, market, via, TOOLS, tools, WHY, ACC, account, DEVICES, devices, logs, FEE, NOTE, RATE, FULL, POOL, value, days, NICHES, niche, points, RARE, DOCS, worth, split, reading };
 })();

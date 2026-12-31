@@ -1,0 +1,10 @@
+// The checkout must charge what the shop shows, and never sell anything that is still being tested.
+import test from 'node:test'; import assert from 'node:assert/strict'; import fs from 'node:fs'; import vm from 'node:vm'; import { PRICES, build } from '../supabase/functions/checkout/cart.js';
+const b = { document: { createElement: () => ({}), head: { append() {} }, getElementById: () => null, addEventListener() {} }, localStorage: { getItem: () => null }, addEventListener() {} }; b.window = b; vm.createContext(b);
+for (const f of ['pay.js', 'citadel-app/core.js', 'store.js']) vm.runInContext(fs.readFileSync(new URL('../' + f, import.meta.url), 'utf8'), b);
+const P = b.STORE.P, sold = i => P[i].p && !P[i].pre && !P[i].quote && !P[i].soon && !P[i].gone;
+test('the checkout charges the shop price', () => { for (const [i, x] of Object.entries(PRICES)) { assert.equal(x[1], P[i].p, i); assert.ok(sold(i), i); } });
+test('no dive gear, tank or prototype can be bought', () => { for (const i in P) if (P[i].g === 'dive' || P[i].pre || P[i].quote || P[i].soon) assert.ok(!(i in PRICES), i); });
+test('the shop floor lists only what is for sale', () => { for (const a of [...Object.keys(b.STORE.AREA), ...b.CITCORE.NICHES.map(n => '#' + n.id)]) { const F = b.STORE.shelfFor(a); for (const i of [...F.hard, ...F.soft]) assert.ok(sold(i), a + ' ' + i); for (const i of F.test) assert.ok(!sold(i), a + ' ' + i); } });
+test('a cart cannot set its own price, buy unknown items or odd amounts', () => { const f = build({ items: { nano: 2 }, email: 'a@b.co' }, PRICES, 'https://crti.ca'); assert.equal(f.get('line_items[0][price_data][unit_amount]'), '64900'); assert.equal(f.get('mode'), 'payment'); for (const items of [{}, { dive: 1 }, { nano: -1 }, { nano: 1.5 }, { constructor: 1 }]) assert.throws(() => build({ items }, PRICES, '')); assert.throws(() => build({ items: { spon: 1, ins: 1 } }, PRICES, '')); });
+test('members get the discount the shop shows', () => { const f = build({ items: { prof: 1, nano: 1 } }, PRICES, ''); assert.equal(f.get('line_items[1][price_data][unit_amount]'), '58410'); assert.equal(f.get('mode'), 'subscription'); });
