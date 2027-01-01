@@ -39,7 +39,7 @@ const item = i => tr(P[i].n.replace('RavenForge™ ', ''), `${P[i].w}.${P[i].g =
 const none = (n, w, p, h, t = 'Try the demo') => tr(n, w, p, `<a href="${h}"${ext(h)}>${t}</a>`);
 const PR = () => [
   ['REMORA™ for fish and corals', 'nano standard pro', '#fishkeepers'], ['REMORA DiveBot™', 'full dive bcd', '#divers', none('Dive watch, touch panel and warm-water cap', 'Still being designed. Join the list to hear first.', 'Set after testing', '#divers-preorder', 'Join the list')], ['DRACO™', 'scout marsh', '#draco'],
-  ['Founders', 'found', '', none('RavenWard™', 'Free between professionals. Owners pay a fee the vet sets. Not open yet.', 'Free to vets', '#wardmatch')],
+  ['For vets', '', '', none('RavenWard™', 'Free between professionals. Owners pay a fee the vet sets. Not open yet.', 'Free to vets', '#wardmatch')],
   ['RavenForge™ models and AI employees', 'f3 box emp f1 f2 f4 f5 f6', '#forge'], ['No price yet', '', '', none('Raven Vault™', 'Runs on invented money until it is registered.', 'Not on sale', A + '5WPD8t5n79dJTob262bwSw') + none('RavenStage™', 'In the making.', 'Not on sale', A + '1dKEUCUnbcLwoTRVk9W42o')]
 ];
 const prices = () => `<div class="gd-l" data-hero>${PR().map(([t, k, h, more]) => `<section><div><h2>${t}</h2>${h ? `<a href="${h}">Try the demo</a>` : ''}</div><ul>${k ? k.split(' ').map(item).join('') : ''}${more || ''}</ul></section>`).join('')}</div>`;

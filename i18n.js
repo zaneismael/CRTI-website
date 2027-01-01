@@ -59,6 +59,18 @@ Pre-orders|Précommandes|الطلب المسبق
 Careers|Carrières|الوظائف
 Contact|Contact|تواصل معنا
 Where Intelligence Meets Life.|Là où l’intelligence rencontre la vie.|حيث يلتقي الذكاء بالحياة.
+Our instruments read what you care for. Ravens carry what you choose to share to The Citadel, and bring back an answer from someone who has seen it before.|Nos instruments suivent ce qui compte pour vous. Les corbeaux portent à La Citadelle ce que vous choisissez de partager, et rapportent la réponse de quelqu’un qui a déjà vécu la même chose.|أجهزتنا تقرأ أحوال ما تعتني به، والغربان تحمل إلى القلعة ما تختار مشاركته، ثم تعود إليك بجواب من شخص مرّ بالأمر نفسه من قبل.
+Drag the citadel to turn it. A picture of the plan: the network is not running yet.|Faites glisser la citadelle pour la tourner. C’est une image du projet : le réseau ne fonctionne pas encore.|اسحب القلعة لتديرها. هذه صورة لما نخطط له، فالشبكة لم تعمل بعد.
+Every member makes the next answer better.|Chaque membre améliore la réponse suivante.|كل عضو جديد يجعل الجواب التالي أفضل.
+An AI that looks down the microscope with you.|Une IA qui regarde dans le microscope avec vous.|ذكاء اصطناعي ينظر معك في المجهر.
+The research assistant|L’assistant de recherche|مساعد الباحثين
+A petri dish that watches itself grow.|Une boîte de Petri qui suit sa propre culture.|طبق بتري يراقب نمو عيّنته بنفسه.
+The showpiece aquarium, watched around the clock.|L’aquarium d’exception, surveillé jour et nuit.|حوض يخطف الأنظار، تحت المراقبة ليلاً ونهاراً.
+What the glass should show, and when|Ce que le masque doit afficher, et quand|ما الذي يجب أن تعرضه العدسة، ومتى
+What a team diver should see, and when|Ce qu’un plongeur d’équipe doit voir, et quand|ما الذي يجب أن يراه غواص الفريق، ومتى
+What we found|Ce que nous avons constaté|ما الذي توصلنا إليه
+How each version gets tested|Comment chaque version sera testée|كيف ستُختبر كل نسخة
+The clip-on kit, as a digital twin|Le kit à clipser, en jumeau numérique|العدّة القابلة للتركيب، بتوأم رقمي
 Knowledge is our Citadel. Intelligence is our Raven.|Le savoir est notre citadelle. L’intelligence est notre corbeau.|المعرفة قلعتنا، والذكاء غرابنا.
 A watchful companion for aquariums|Un compagnon qui veille sur votre aquarium|رفيق يسهر على حوض أسماكك
 Intelligence Beyond Scales|L’intelligence, au-delà des écailles|ذكاء يتجاوز الحراشف

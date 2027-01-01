@@ -56,7 +56,7 @@ window.TWIN3 = cv => {
       .replace('#include <color_fragment>', `vec3 K=vColor;if(uTx>.5){vec2 q=vec2((.4-vO.x)/.92,.5-vO.y/(uFh*2.5));vec4 s_=texture2D(uPic,clamp(q,.01,.99));float in_=step(0.,q.x)*step(q.x,1.)*step(0.,q.y)*step(q.y,1.);K=mix(mix(vColor,uAv,.85),s_.rgb,s_.a*in_);}
 K=pow(max(K,0.),vec3(1.65))*1.08;float lu_=dot(vColor,vec3(.33)),sat=max(vColor.r,max(vColor.g,vColor.b))-min(vColor.r,min(vColor.g,vColor.b));
 gL=clamp(vS*6.,0.,1.)*(1.-uSkin);gM=step(.2,vColor.r-vColor.b)*step(vColor.g,.62)*step(.5,vColor.r)*step(vColor.r,.76)*step(vColor.b,.36)*(1.-uSkin)*step(vE,.5)*(1.-gL);
-gR=step(vColor.b-vColor.r,.09)*(1.-step(lu_,.27))*(1.-uSkin)*(1.-gM)*(1.-gL)*step(vE,.3);gW=0.;
+gR=step(vColor.b-vColor.r,.09)*(1.-step(lu_,.27))*(1.-uSkin)*(1.-gM)*(1.-gL)*step(vE,.3)*step(-.2,vE);gM=max(gM,step(vE,-.7));gW=0.;
 if(gR>.5){float a_=fb(vO*9.),b_=ns(vO*70.),c_=ns(vO*190.);K*=.62+.9*a_;K*=.82+.3*b_;K=mix(K,K*vec3(1.25,1.08,.86),smoothstep(.45,.75,ns(vO*5.+9.))*.55);K*=.86+.26*c_;}
 if(gL>.5){K*=.7+.5*ns(vO*24.);}
 if(uSkin>.5){vec2 q=vec2(vO.x*74.,atan(vO.y,abs(vO.z)+.001)*14.);q.x+=step(1.,mod(q.y,2.))*.5;vec2 g=fract(q)-.5;K*=.8+.3*smoothstep(.6,.05,length(g+vec2(.2,0.)));K*=.9+.2*ns(vO*30.);}
@@ -64,7 +64,7 @@ float in2=step(abs(vW.x),uBox.x)*step(abs(vW.z),uBox.z)*step(0.,vW.y);gW=uWet*in
 if(uWet>.5&&in2>.5&&gR>.5&&vNw.y>.2){float alg=smoothstep(.5,.78,fb(vO*6.+2.));float up_=step(.075,vW.y/max(uBox.y,.01));K=mix(K,vec3(.52,.44,.33)*(.6+.9*lu_),smoothstep(.35,.7,ns(vO*11.))*.6*up_);K=mix(K,vec3(.5,.12,.36)*(.7+.7*lu_),alg*.72*up_);}
 if(vW.y<-.001&&gM<.5&&vE<.2)K=vec3(.045,.052,.06)*(.7+.6*fb(vO*3.))*(.85+.3*ns(vO*120.));gB=K;diffuseColor.rgb=K*(1.-clamp(vE,0.,1.)*.6);`)
       .replace('#include <roughnessmap_fragment>', 'float roughnessFactor=mix(mix(mix(.42,.9,gR),.55,gL),.24,gM);if(uSkin>.5)roughnessFactor=.36;if(gW>.5)roughnessFactor*=.82;if(vW.y<-.001&&gM<.5)roughnessFactor=.34;')
-      .replace('#include <metalnessmap_fragment>', 'float metalnessFactor=gM;')
+      .replace('#include <metalnessmap_fragment>', 'float metalnessFactor=vE<-.7?.38:gM*.82;')
       .replace('#include <normal_fragment_maps>', `{float am=gR*.55+gL*.12+(1.-gR)*(1.-gM)*(1.-uSkin)*.03;float fq=gR>.5?30.:44.;vec3 e_=vec3(.012,0.,0.);vec3 p_=vO*fq;float n0=fb(p_);vec3 gr=vec3(fb(p_+e_.xyy*fq)-n0,fb(p_+e_.yxy*fq)-n0,fb(p_+e_.yyx*fq)-n0);if(uSkin>.5){vec2 q=vec2(vO.x*74.,atan(vO.y,abs(vO.z)+.001)*14.);q.x+=step(1.,mod(q.y,2.))*.5;vec2 g=fract(q)-.5;float ed=smoothstep(.62,.2,length(g+vec2(.16,0.)));gr=vec3(g*.045*ed,0.);am=.6;}normal=normalize(normal-(viewMatrix*vec4(gr,0.)).xyz*am*2.2);}`)
       .replace('#include <clearcoat_normal_fragment_maps>', 'clearcoatNormal=normal;')
       .replace('#include <lights_physical_fragment>', '#include <lights_physical_fragment>\nif(uSkin>.5)material.clearcoat=.55;if(gW>.5)material.clearcoat=max(material.clearcoat,.18);')

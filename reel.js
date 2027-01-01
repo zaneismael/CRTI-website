@@ -1,21 +1,21 @@
 /* reel.js — the homepage project slideshow. Citadel Raven first, every other project after it. */
 const S = [
-  { globe: 1, k: 'The network, and its app', n: 'The Citadel', s: 'Ravens carry what you choose, and nothing else.', p: 'A closed network where what you add comes back to you. You are matched on what you know, not on who pays the most. The Citadel Raven app holds all of it: your instruments, your records and your people.', go: '#join', b: 'Join The Citadel', d: ['#citadel', 'See The Citadel'], app: 1 },
-  { i: 'forge-raven.webp', k: 'The assistant', n: 'Raven', s: 'An AI that reads sensors, not just text.', p: 'It watches every reading at once, weighs them against each other, and says what changed and what to do about it. On Claude, by Anthropic, to begin with.', go: '#forge', b: 'See RavenForge', d: ['#remora', 'Move a sensor and watch it react'] },
-  { i: 'tank-room.webp', k: 'Aquatics', n: 'REMORA', s: 'Your water, down to what you cannot see.', p: 'Sensor kits for home tanks, shops and breeders, with a live 3D twin of your own aquarium.', go: '#remora', b: 'See REMORA', d: ['#tank', 'Open the live tank'] },
-  { i: 'colossus.webp', k: 'Early concept', n: 'REMORA Colossus', s: 'For aquariums the size of a building.', p: 'Desktop software and a digital twin that sit on top of the control systems a public aquarium already runs. Nothing is replaced.', go: '#colossus', b: 'See Colossus', d: ['#desktop', 'Open the desktop demo'] },
+  { globe: 1, k: 'The network, and its app', n: 'Citadel Raven', s: 'Every member makes the next answer better.', p: 'A keeper in Lisbon, a vet in Osaka and a diver in Halifax each add one record. Ravens match what they have in common, so ten members can learn from ten, and a thousand from a thousand. All ten projects below join the same network.', go: '#join', b: 'Join The Citadel', d: ['#network', 'See how a match happens'], app: 1 },
+  { raven: 1, soon: 1, k: 'The research assistant', n: 'Raven', s: 'An AI that looks down the microscope with you.', p: 'Raven is planned for researchers. It will attach to our microscope and petri dish kits, read every image and measurement as it arrives, and answer questions about your own work. While it is being built, you can forge your own AI with RavenForge.', go: '#forge', b: 'See RavenForge', d: ['#spora', 'See what it will attach to'] },
+  { i: 'box-standard.webp', k: 'Aquatics', n: 'REMORA', s: 'Your water, down to what you cannot see.', p: 'Sensor kits for home tanks, shops and breeders, with a live 3D twin of your own aquarium.', go: '#remora', b: 'See REMORA', d: ['#tank', 'Open the live tank'] },
+  { i: 'colossus.webp', k: 'Early concept', n: 'REMORA Colossus', s: 'The showpiece aquarium, watched around the clock.', p: 'For hotels, offices, shops and public aquariums. We plan the tank with you, arrange the build and installation in your country, and the software watches pumps, water and animals afterwards.', go: '#colossus', b: 'See Colossus', d: ['#desktop', 'Try the software'] },
   { i: 'db-hero.webp', k: 'Diving', n: 'REMORA DiveBot', s: 'A voice in the water that knows your numbers.', p: 'Sensors that clip onto the gear you already own, goggles that show what matters, and a review of every dive afterwards.', go: '#divers', b: 'See DiveBot', d: ['#dives', 'Read a dive back'] },
   { i: 'dw-hero.webp', k: 'For authorised units', n: 'DiveBot DEEPWARD', s: 'Bring every diver home.', p: 'Every worn sensor on one network, one AI reading all of it, and one screen where the supervisor sees every diver at once.', go: '#navy', b: 'See DEEPWARD', d: ['#defence', 'Request a briefing'] },
-  { i: 'marsh-hero.webp', k: 'Reptiles and amphibians', n: 'DRACO', s: 'Heat, light and water, watched all night.', p: 'For dry habitats and for marshes, with a 3D twin of the enclosure and an AI that knows when a lamp has gone out.', go: '#draco', b: 'See DRACO', d: ['#marsh', 'Open DRACO Marsh in 3D'] },
-  { i: 'spora.webp', k: 'Research', n: 'The Culture Kit', s: 'A petri dish that watches itself, and a microscope that looks with you.', p: 'Hour by hour imaging, growth measured for you, and a record of every session. Both run on Citadel Raven.', go: '#spora', b: 'See the kit', d: ['#shop', 'Buy it in the Shop'] },
-  { i: 'demo-stage.webp', k: 'Studios', n: 'RavenStage', s: 'Auditions, read fairly.', p: 'Our studio arm, where performers are matched to parts by the work and not by the contact list.', go: '#project-cast', b: 'See RavenStage' },
-  { i: 'realm.webp', k: 'In demonstration', n: 'Raven Vault', s: 'Money, explained before it moves.', p: 'A demonstration of what a bank app looks like when an assistant has to justify every number it shows you.', go: '#vault', b: 'See Raven Vault' }
+  { i: 'slide-draco.webp', k: 'Reptiles and amphibians', n: 'DRACO', s: 'Heat, light and water, watched all night.', p: 'For dry habitats and for marshes, with a 3D twin of the enclosure and an AI that knows when a lamp has gone out.', go: '#draco', b: 'See DRACO', d: ['#marsh', 'Open DRACO Marsh in 3D'] },
+  { i: 'slide-culture.webp', k: 'Research', n: 'The Culture Kit', s: 'A petri dish that watches itself grow.', p: 'The lid photographs the culture every hour, measures each colony and puts the readings on a screen beside it. Look closely: one of the colonies has a shape to it. For research use only.', go: '#spora', b: 'See the kit', d: ['#shop', 'Buy it in the Shop'] },
+  { i: 'slide-stage.webp', k: 'Studios', n: 'RavenStage', s: 'Auditions, read fairly.', p: 'Our studio arm, where performers are matched to parts by the work and not by the contact list.', go: '#project-cast', b: 'See RavenStage' },
+  { i: 'slide-vault.webp', k: 'In demonstration', n: 'Raven Vault', s: 'Money, explained before it moves.', p: 'A demonstration of what a bank app looks like when an assistant has to justify every number it shows you.', go: '#vault', b: 'See Raven Vault' }
 ];
 const E = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 let at = 0, timer = null, held = 0;
 const slide = (s, i) => `<article class="rl-s${i ? '' : ' on'}" data-rl-s="${i}" ${i ? 'aria-hidden="true"' : ''}>
-${s.globe ? '<div class="rl-g" id="rl-globe"></div>' : `<img src="img/${s.i}" alt="" loading="${i < 2 ? 'eager' : 'lazy'}">`}
-<div class="rl-t"><span class="rl-k">${E(s.k)}</span><h3>${E(s.n)}</h3><p class="rl-l">${E(s.s)}</p><p class="rl-p">${E(s.p)}</p>
+${s.globe ? '<div class="rl-g" id="rl-globe"></div>' : s.raven ? '<div class="rl-v" id="rl-raven"></div>' : `<img src="img/${s.i}" alt="" loading="${i < 2 ? 'eager' : 'lazy'}">`}
+<div class="rl-t"><span class="rl-k">${E(s.k)}${s.soon ? '<em>Coming soon</em>' : ''}</span><h3>${E(s.n)}</h3><p class="rl-l">${E(s.s)}</p><p class="rl-p">${E(s.p)}</p>
 <span class="rl-r"><a class="btn go" href="${s.go}">${E(s.b)}</a>${s.d ? `<a class="btn" href="${s.d[0]}">${E(s.d[1])}</a>` : ''}</span>${s.app ? '<span class="rl-app"><span><small>Citadel Raven, coming soon to the</small><b>App Store</b></span><span><small>Coming soon to</small><b>Google Play</b></span></span>' : ''}</div></article>`;
 
 const html = () => `<section class="rl" id="reel" aria-roledescription="carousel" aria-label="CRTI projects">
@@ -38,6 +38,7 @@ const play = root => { stop(); if (held || matchMedia('(prefers-reduced-motion: 
 const after = () => {
   const root = document.getElementById('reel'); if (!root) return; at = 0; held = 0;
   const ge = document.getElementById('rl-globe'); if (ge && window.RAVENS && window.ARMILLARY) { const R = RAVENS.mount(ge, { places: RAVENS.WORLD }); R.mark.setAttribute('aria-label', 'Open The Citadel'); R.mark.onclick = () => window.GATE?.open(); const go = new IntersectionObserver(es => es.forEach(e => { if (!ge.isConnected) { R.idle(false); go.disconnect(); return; } R.idle(e.isIntersecting); }), { threshold: .2 }); go.observe(ge); }
+  const ra = document.getElementById('rl-raven'); if (ra) { let api = null, asked = 0; const see = () => { const on = ra.closest('.rl-s').classList.contains('on'); if (on && !asked) { asked = 1; import(new URL('ravenai.js', document.baseURI).href).then(m => { api = m.mount(ra); }).catch(() => {}); } api?.sleep(!on); }; new MutationObserver(see).observe(ra.closest('.rl-s'), { attributes: true, attributeFilter: ['class'] }); }
   root.addEventListener('click', e => { const n = e.target.closest('[data-rl]'), g = e.target.closest('[data-rl-g]'); if (!n && !g) return; show(g ? +g.dataset.rlG : at + (+n.dataset.rl), root); held = 1; stop(); });
   root.addEventListener('keydown', e => { if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return; show(at + (e.key === 'ArrowLeft' ? -1 : 1), root); held = 1; stop(); });
   root.addEventListener('pointerenter', () => stop()); root.addEventListener('focusin', () => stop());
@@ -51,13 +52,14 @@ const after = () => {
 document.head.append(Object.assign(document.createElement('style'), { textContent: `
 .rl{padding:clamp(26px,3vw,46px) 0 clamp(20px,2.4vw,34px)}
 .rl-h h2{margin:0 0 4px;font-size:clamp(26px,3vw,38px)}.rl-h p{margin:0 0 18px}
-.rl-f{position:relative;isolation:isolate;height:clamp(390px,46vw,560px);border-top:1px solid #2a2f36;border-bottom:1px solid #2a2f36;background:#07090b;overflow:hidden;touch-action:pan-y}
+.rl-f{position:relative;isolation:isolate;height:clamp(420px,50vw,720px);border-top:1px solid #2a2f36;border-bottom:1px solid #2a2f36;background:#07090b;overflow:hidden;touch-action:pan-y}
 .rl-s{position:absolute;inset:0;opacity:0;visibility:hidden;transition:opacity .75s ease;display:grid;align-items:end}
 .rl-s.on{opacity:1;visibility:visible}
 .rl-s>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transform:scale(1.03);transition:transform 9s linear;filter:saturate(1.06) brightness(1.1)}
 .rl-s.on>img{transform:scale(1.1)}
-.rl-s::after{content:'';position:absolute;inset:0;background:linear-gradient(90deg,rgba(5,7,9,.9) 0 26%,rgba(5,7,9,.5) 58%,rgba(5,7,9,.12)),linear-gradient(0deg,rgba(5,7,9,.85),rgba(5,7,9,0) 58%)}
+.rl-s::after{content:'';position:absolute;inset:0;background:linear-gradient(90deg,rgba(5,7,9,.88) 0 18%,rgba(5,7,9,.45) 44%,rgba(5,7,9,0) 66%),linear-gradient(0deg,rgba(5,7,9,.7),rgba(5,7,9,0) 46%)}
 #reel .rl-g{position:absolute;z-index:1;top:44px;bottom:-24px;right:max(3vw,calc(50% - 600px));width:min(52%,640px)}#reel .rl-g,#reel .rl-g .armil{overflow:visible!important}.rl-s:has(.rl-g){background:radial-gradient(70% 90% at 74% 46%,#1d2a33 0,#0b1015 60%,#07090b 100%)}.rl-s:has(.rl-g)::after{background:none}.rl-s:has(.rl-g) .rl-t{pointer-events:none}.rl-s:has(.rl-g) .rl-t>*{pointer-events:auto;max-width:min(34rem,44vw)}
+#reel .rl-v{position:absolute;z-index:1;inset:0 0 0 auto;width:min(58%,760px)}.rl-v canvas{position:absolute;inset:0;width:100%!important;height:100%!important;display:block}.rl-s:has(.rl-v){background:radial-gradient(46% 70% at 74% 50%,#10384a 0,#0a1a24 52%,#05090d 100%)}.rl-s:has(.rl-v)::after{background:linear-gradient(0deg,rgba(5,7,9,.6),rgba(5,7,9,0) 30%)}.rl-k em{font-style:normal;margin-left:14px;border:1px solid #4fe3f2;color:#8ff2ff;border-radius:99px;padding:4px 12px;letter-spacing:.04em;text-transform:none}
 .rl-app{display:flex;flex-wrap:wrap;gap:10px}.rl-app>span{display:grid;border:1px solid #4a525c;border-radius:10px;padding:6px 14px;background:#0008;color:#f1efe9;line-height:1.2}.rl-app small{font-size:12.5px;color:#b9bec5}.rl-app b{font-size:17px;font-weight:600}
 .rl-t{position:relative;z-index:1;width:min(1180px,100% - 136px);margin:0 auto;padding:0 0 clamp(26px,3.4vw,46px);max-width:none;display:grid;gap:9px;justify-items:start}
 .rl-t>*{max-width:34rem;margin:0}
@@ -79,7 +81,7 @@ document.head.append(Object.assign(document.createElement('style'), { textConten
 .rl-f{height:clamp(440px,118vw,560px)}
 .rl-t{width:calc(100% - 32px);padding-bottom:22px}
 .rl-s::after{background:linear-gradient(0deg,rgba(5,7,9,.95) 0 46%,rgba(5,7,9,.25) 86%)}
-.rl-p{display:none}#reel .rl-g{left:0;right:0;width:100%;top:0;bottom:auto;height:54%}.rl-s:has(.rl-g) .rl-t>*{max-width:none}.rl-f{height:clamp(520px,150vw,640px)}
+.rl-p{display:none}#reel .rl-v{left:0;width:100%;height:58%;bottom:auto}#reel .rl-g{left:0;right:0;width:100%;top:-6px;bottom:auto;height:44%}.rl-s:has(.rl-g) .rl-t>*{max-width:none}.rl-f{height:clamp(520px,150vw,640px)}
 .rl-n{display:none}
 .rl-r .btn{flex:1 1 auto;text-align:center}
 }

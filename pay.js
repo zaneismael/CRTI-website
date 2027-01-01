@@ -12,7 +12,6 @@ window.CRTI_PAY = {
   box: '',       // Own LLM, own network, CAD 11,500, one time
   sw: '',        // Custom software, from CAD 3,900, one time
   // Memberships
-  found: '',     // Citadel founder, CAD 49, one time, for a year
   // Breeding on request. In Stripe choose "Customers choose what to pay". Only people with a written quote use it.
   breed: '',     // Breeding request, the agreed amount, one time
   // Device pre-orders. In Stripe, turn on "Collect customers' addresses: billing and shipping" for each one.

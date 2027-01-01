@@ -8,8 +8,9 @@ const VIEWS = [
 export const HTML = `<section class="rd-w rd-look" id="rd-look"><div class="in"><h2>Look through the goggles</h2><div class="rd-tabs" role="group" aria-label="Choose a demonstration">${VIEWS.map(([k, n], i) => `<button type="button" data-look="${k}" aria-pressed="${!i}">${n}</button>`).join('')}</div><p class="rd-about">${VIEWS[0][2]}</p></div>
  <div class="rd-stagebox"><div class="rd-poster" style="background-image:url(img/abyss-module.webp)"><button type="button" class="gold" data-lookgo>Start the 30 metre dive</button></div></div>
  <div class="rd-go" hidden>${[['story', 'Play the 30 metre dive'], ['down', 'Descend'], ['hold', 'Hold'], ['up', 'Ascend'], ['hard', 'Swim hard'], ['new', 'New dive']].map(([k, n]) => `<button type="button" data-lookdo="${k}">${n}</button>`).join('')}</div>
- <div class="in"><p class="rd-fine" style="margin-top:14px">Simulated readings. No goggles or panel have been built.</p></div></section>`;
+ <div class="in"><p class="rd-fine" style="margin-top:14px">Simulated readings. No goggles or panel have been built.</p></div></section><div data-hudlab></div>`;
 export function mountLook(root) {
+  { const n = root.parentNode?.querySelector('[data-hudlab]'); if (n) import('./hudlab.js').then((m) => { if (n.isConnected) m.mountLab(n, document.getElementById('rdive')?.dataset.v === 'navy'); }).catch((e) => console.warn(e)); }
   const $ = (s) => root.querySelector(s), box = $('.rd-stagebox'), go = $('.rd-go'); let view = 'module', lit = true, hud = null, panel = null, timer = 0, dead = false, busy = false, hello = null;
   const css = () => { if (!document.querySelector('link[href$="dive/panel.css"]')) { const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = 'dive/panel.css'; document.head.append(l); } };
   const clear = () => { clearInterval(timer); hud?.dispose(); panel?.dispose(); hud = panel = null; };
