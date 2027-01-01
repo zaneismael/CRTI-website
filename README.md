@@ -42,6 +42,11 @@ Pushing to this repository does not change the live site.
 - `ravens.js`: the raven globe, shared by the site and the Citadel Raven app.
 - `twin.js`, `twinplan.js`: the 3D tank and habitat. Hardware figures are estimates, and fish photos stay on the visitor's device.
 
+## Hardware and software
+- `apps/remora/connect.js` and `apps/draco/connect.js` (keep them the same) hold what comes in each box. Choosing a box on the Hardware page shows only the readings its sensors can make.
+- `dive/sensors.js` lists every dive reading, and `RANGE` in `dive/hardware.js` must have the same ones.
+- `test/boxes.test.js` fails if the shop, the apps and the dive link stop agreeing. Wiring and part numbers stay out of this repository.
+
 ## Apps on this site
 - `apps/ravenforge`, `apps/remora` and `apps/draco` are the full apps. REMORA Corals is `apps/remora/corals.html` and DRACO Marsh is `apps/draco/marsh.html`. After a change to an app's `index.html`, make the same change in those two files.
 - `apps/install.js` adds the Install button for phones and computers. Add `?install` to an app's address to open its panel straight away. Each app's `sw.js` lets it open without internet after the first visit.

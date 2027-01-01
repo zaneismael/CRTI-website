@@ -13,7 +13,7 @@ import { CHANNELS } from './sensors.js';
 import { parseSee } from './vision.js';
 export const KEYS = ['up', 'down', 'select', 'back', 'dismiss'];
 /* A reading outside its range is thrown away, so a broken sensor shows as missing. */
-export const RANGE = { depth: [-1, 60], ambient: [.8, 7.5], water: [-2, 45], skin: [10, 45], heart: [25, 240], motion: [0, 100], tank: [0, 350], heading: [0, 360], time: [0, 36000] };
+export const RANGE = { depth: [-1, 60], ambient: [.8, 7.5], water: [-2, 45], skin: [10, 45], heart: [25, 240], resp: [2, 60], motion: [0, 100], tank: [0, 350], heading: [0, 360], time: [0, 36000], cell: [0, 100], leak: [0, 1] };
 const usable = (c) => Object.hasOwn(RANGE, c) && CHANNELS[c] && !CHANNELS[c].disabled;
 export function parse(line) {
   if (typeof line !== 'string' || line.length > 2000) return null; let m; try { m = JSON.parse(line); } catch { return null; }

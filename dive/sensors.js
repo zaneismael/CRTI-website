@@ -19,6 +19,8 @@ export const CHANNELS = {
   tank: { name: 'Air', unit: 'bar', digits: 0, part: 'reader' },
   heading: { name: 'Heading', unit: '°', digits: 0, part: 'processor' },
   time: { name: 'Dive time', unit: 's', digits: 0, part: 'processor' },
+  cell: { name: 'Pod battery', unit: '%', digits: 0, part: 'processor' },
+  leak: { name: 'Water inside the pod', unit: '', digits: 0, part: 'processor' }, // 0 is dry, 1 is wet
   // Switched off until a validated underwater sensor exists. The hub refuses readings for it.
   spo2: { name: 'Blood oxygen', unit: '%', digits: 0, part: null, disabled: 'Future hardware. Off until a validated underwater sensor is available.' },
 };
@@ -76,9 +78,9 @@ export class SimulatedDive {
     this.send();
   }
   /* minutes of air until the reserve, at this depth and this breathing */
-  airLeft() { return Math.max(0, (this.tank - DIVE.reserve) * DIVE.litres / (DIVE.breath * (1 + this.motion / 160) * (1 + this.stress) * atmAt(this.depth))); }
+  airLeft(tank = this.tank) { return Math.max(0, (tank - DIVE.reserve) * DIVE.litres / (DIVE.breath * (1 + this.motion / 160) * (1 + this.stress) * atmAt(this.depth))); }
   send() {
-    const v = { depth: this.depth, ambient: barAt(this.depth), water: this.water(), skin: this.skin, heart: this.heart, resp: this.kind === 'free' && this.depth > .3 ? NaN : 12 + this.motion * .11 + this.stress * 14, motion: this.motion, tank: this.tank, heading: this.heading, time: this.time };
+    const v = { depth: this.depth, ambient: barAt(this.depth), water: this.water(), skin: this.skin, heart: this.heart, resp: this.kind === 'free' && this.depth > .3 ? NaN : 12 + this.motion * .11 + this.stress * 14, motion: this.motion, tank: this.tank, heading: this.heading, time: this.time, cell: Math.max(0, 96 - this.time / 150), leak: 0 };
     for (const c of this.channels) if (!this.lost.has(c)) this.emit?.(c, v[c]);
   }
 }
