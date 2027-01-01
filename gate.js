@@ -69,7 +69,8 @@ const seal = document.createElement('button'); seal.type = 'button'; seal.classN
 const where = () => { seal.hidden = /^#(join|desk|addesk)$/.test(location.hash); }; addEventListener('hashchange', where); where();
 if (location.hash === '#join') setTimeout(() => { if (location.hash === '#join' && !member()) open(); }, 1200);
 
-document.head.append(Object.assign(document.createElement('style'), { textContent: `.gt-on{overflow:hidden}
+document.head.append(Object.assign(document.createElement('style'), { textContent: `.gb-s{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;justify-self:start;align-self:flex-start;margin:0;padding:8px 18px 8px 14px;border-radius:22px;border:1px solid #e2b769;background:#0a1016c7;font-size:16px;line-height:1.3;color:#f4dcae!important;box-shadow:0 0 34px #e2b76938}.gb-s b{color:#fff3d6;font-weight:600}.gb-s i{width:10px;height:10px;border-radius:50%;background:#ffc46b;animation:gb-s 2.4s ease-out infinite}@keyframes gb-s{0%{box-shadow:0 0 0 0 #ffc46bb0}80%,100%{box-shadow:0 0 0 16px #ffc46b00}}@media(prefers-reduced-motion:reduce){.gb-s i{animation:none}}
+.gt-on{overflow:hidden}
 dialog.gt{position:fixed;inset:0;width:100vw;height:100dvh;max-width:none;max-height:none;margin:0;padding:0;border:0;background:radial-gradient(60% 70% at 34% 52%,#0c2a31,#080b0f 72%);color:#f0eadc;overflow:hidden}
 dialog.gt[open]{display:block;animation:gt-in .35s ease-out}dialog.gt::backdrop{background:#04060a}
 .gt-g.cn{position:absolute;inset:0;height:100%}.gt[open] .gt-g{animation:gt-pop 1.1s cubic-bezier(.16,1,.3,1)}.gt[open] .gt-p{animation:gt-up .7s .15s cubic-bezier(.16,1,.3,1) backwards}.gt .cn-r{right:auto;left:22px}
