@@ -14,7 +14,7 @@ const L = [
     sell: 'Your teaching notes, and cases the owner agreed to. They could train assistants that support vets.', never: 'An owner’s name, or a record the clinic has not allowed you to share.', acc: ['vet'], more: ['See RavenWard for vets', '#vets'], join: 'vet' },
   { id: 'doctor', n: 'A doctor', card: 'Teach the next medical AI, and find a colleague who has seen this before.', h: 'Your judgement can be taught. Your patients stay private.',
     give: ['Teaching notes and questions you wrote yourself', 'How you reach a decision, using invented patients', 'Later, cases your patients agreed to share for matching only'],
-    get: ['Doctors who have seen something close', 'Free contact between verified doctors', 'A closed network, apart from anything found on the web'],
+    get: ['Doctors who have seen something close', 'Contact between verified doctors', 'A closed network, apart from anything found on the web'],
     sell: 'Only your own teaching notes. They could train study tools for clinicians.', never: 'Patient details on this site today. A real patient case is never sold, and never trains a model for sale.', acc: ['med', 'pharm'], more: ['See RavenWard for doctors', '#doctors'], join: 'doctor' },
   { id: 'student', n: 'A student', card: 'Real observations for your thesis, with your name on what you add.', h: 'Your first dataset does not have to come from a textbook.',
     give: ['Careful observations and field notes', 'Checks on other people’s records', 'A study, with your supervisor'],

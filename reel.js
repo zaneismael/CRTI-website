@@ -37,7 +37,7 @@ const play = root => { stop(); if (held || matchMedia('(prefers-reduced-motion: 
 
 const after = () => {
   const root = document.getElementById('reel'); if (!root) return; at = 0; held = 0;
-  /* the animated citadel, on its rock in the lake. It sleeps while another project is on show */
+  /* the animated citadel. It sleeps while another project is on show */
   const ge = document.getElementById('rl-city'); if (ge && window.CITNET) { const R = CITNET.mount(ge, { shift: w => w > 700 ? .2 : 0 }); R.mark.onclick = () => window.GATE?.open(); let near = false; const wake = () => R.idle(near && ge.closest('.rl-s').classList.contains('on')); const go = new IntersectionObserver(es => { if (!ge.isConnected) { go.disconnect(); return; } near = es[0].isIntersecting; wake(); }, { threshold: .2 }); go.observe(ge); new MutationObserver(wake).observe(ge.closest('.rl-s'), { attributes: true, attributeFilter: ['class'] }); }
   const ra = document.getElementById('rl-raven'); if (ra) { let api = null, asked = 0; const see = () => { const on = ra.closest('.rl-s').classList.contains('on'); if (on && !asked) { asked = 1; import(new URL('ravenai.js', document.baseURI).href).then(m => { api = m.mount(ra); }).catch(() => {}); } api?.sleep(!on); }; new MutationObserver(see).observe(ra.closest('.rl-s'), { attributes: true, attributeFilter: ['class'] }); }
   root.addEventListener('click', e => { const n = e.target.closest('[data-rl]'), g = e.target.closest('[data-rl-g]'); if (!n && !g) return; show(g ? +g.dataset.rlG : at + (+n.dataset.rl), root); held = 1; stop(); });
@@ -53,7 +53,7 @@ const after = () => {
 document.head.append(Object.assign(document.createElement('style'), { textContent: `
 .rl{padding:clamp(26px,3vw,46px) 0 clamp(20px,2.4vw,34px)}
 .rl-h h2{margin:0 0 4px;font-size:clamp(26px,3vw,38px)}.rl-h p{margin:0 0 18px}
-.rl-f{position:relative;isolation:isolate;height:clamp(390px,46vw,560px);border-top:1px solid #2a2f36;border-bottom:1px solid #2a2f36;background:#07090b;overflow:hidden;touch-action:pan-y}
+.rl-f{position:relative;isolation:isolate;height:clamp(460px,54vw,780px);border-top:1px solid #2a2f36;border-bottom:1px solid #2a2f36;background:#07090b;overflow:hidden;touch-action:pan-y}
 .rl-s{position:absolute;inset:0;opacity:0;visibility:hidden;transition:opacity .75s ease;display:grid;align-items:end}
 .rl-s.on{opacity:1;visibility:visible}
 .rl-s>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transform:scale(1.03);transition:transform 9s linear;filter:saturate(1.06) brightness(1.1)}

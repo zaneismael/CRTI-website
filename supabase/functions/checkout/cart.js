@@ -2,7 +2,7 @@
 export const PRICES = {
   nano: ['REMORA Nano', 714, '', 1, 1], standard: ['REMORA Standard', 1374, '', 1, 1], pro: ['REMORA Pro', 2199, '', 1, 1],
   scout: ['DRACO Scout', 494, '', 1, 1], marsh: ['DRACO Marsh', 659, '', 1, 1],
-  spora: ['CRTI Smart Petri Dish', 1860, '', 1, 1], scope: ['CRTI Smart Microscope', 2540, '', 1, 1], labkit: ['CRTI Culture Kit', 4090, '', 1, 1],
+  spora: ['CRTI Smart Petri Dish', 1860, '', 1, 1], scope: ['CRTI RavenScope', 2540, '', 1, 1], labkit: ['CRTI Culture Kit', 4090, '', 1, 1],
   emp: ['RavenForge One AI employee, setup', 199, '', 0, 0], f1: ['RavenForge Pilot', 1500, '', 0, 0], f2: ['RavenForge Small office, setup', 3500, '', 0, 0], f3: ['RavenForge Your own model, setup', 9500, '', 0, 0], sw: ['RavenForge Custom software, setup', 3900, '', 0, 0], box: ['RavenForge Own LLM, own network, setup', 11500, '', 0, 0],
   dive: ['REMORA DiveBot sensor kit, tester place', 1349, '', 0, 2], full: ['REMORA DiveBot Full Set, tester place', 2290, '', 0, 2], bcd: ['REMORA Smart BCD, tester place', 1299, '', 0, 2],
   spon: ['Founding sponsor', 50, 'month', 0, 0]

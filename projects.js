@@ -44,7 +44,7 @@
 @media(max-width:1000px){.pj-g{grid-template-columns:minmax(0,1fr)}}@media(max-width:680px){.pj a{grid-template-columns:minmax(0,1fr) auto;padding-inline:0}.pj a span{grid-column:1/-1;grid-row:2}}
 .pro .ph.home h1{font:600 clamp(44px,6vw,84px)/1 Cinzel,Georgia,serif;letter-spacing:0;color:#f6ead2}.ph.home p.ctl{font:600 clamp(19px,2.2vw,25px)/1.3 Cinzel,Georgia,serif;color:#e2c48c;margin:14px 0 0}.ph.home p.ctl+p{margin-top:16px}`;
   const st = document.createElement('style'); st.textContent = css; document.head.append(st);
-  const PRICE = { ward: 'Free between vets' };
+  const PRICE = {};
   const LIVE = /Demo|to try|Made|Pre-order|Open to|Recruiting|to read/;
   const list = () => `<div class="pj">${GROUPS.map(([g, t]) => `<section class="pj-g"><h3>${t}</h3><ul>${P.filter(p => p.group === g).map(p => `<li><a href="${p.href}"><b>${p.name}</b><span>${p.line}</span><i class="${LIVE.test(p.state) ? 'on' : ''}">${p.state}${PRICE[p.id] ? `<br><span class="pj-p">${PRICE[p.id]}</span>` : ''}</i></a></li>`).join('')}</ul></section>`).join('')}</div>`;
   /* The page for a project that has none of its own yet */

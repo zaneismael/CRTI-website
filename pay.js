@@ -21,7 +21,7 @@ window.CRTI_PAY = {
   scout: '',     // DRACO Scout, CAD 494, one time
   marsh: '',     // DRACO Marsh, CAD 659, one time
   spora: '',     // CRTI Smart Petri Dish, CAD 1,860, one time
-  scope: '',     // CRTI Smart Microscope, CAD 2,540, one time
+  scope: '',     // CRTI RavenScope, CAD 2,540, one time
   labkit: ''     // CRTI Culture Kit, CAD 4,090, one time
 };
 /* One checkout for the whole cart. After supabase/functions/checkout is deployed, put its address here, such as
