@@ -37,7 +37,7 @@ const play = root => { stop(); if (held || matchMedia('(prefers-reduced-motion: 
 
 const after = () => {
   const root = document.getElementById('reel'); if (!root) return; at = 0; held = 0;
-  /* the animated citadel, in its valley. It sleeps while another project is on show */
+  /* the animated citadel, on its rock in the lake. It sleeps while another project is on show */
   const ge = document.getElementById('rl-city'); if (ge && window.CITNET) { const R = CITNET.mount(ge, { shift: w => w > 700 ? .2 : 0 }); R.mark.onclick = () => window.GATE?.open(); let near = false; const wake = () => R.idle(near && ge.closest('.rl-s').classList.contains('on')); const go = new IntersectionObserver(es => { if (!ge.isConnected) { go.disconnect(); return; } near = es[0].isIntersecting; wake(); }, { threshold: .2 }); go.observe(ge); new MutationObserver(wake).observe(ge.closest('.rl-s'), { attributes: true, attributeFilter: ['class'] }); }
   const ra = document.getElementById('rl-raven'); if (ra) { let api = null, asked = 0; const see = () => { const on = ra.closest('.rl-s').classList.contains('on'); if (on && !asked) { asked = 1; import(new URL('ravenai.js', document.baseURI).href).then(m => { api = m.mount(ra); }).catch(() => {}); } api?.sleep(!on); }; new MutationObserver(see).observe(ra.closest('.rl-s'), { attributes: true, attributeFilter: ['class'] }); }
   root.addEventListener('click', e => { const n = e.target.closest('[data-rl]'), g = e.target.closest('[data-rl-g]'); if (!n && !g) return; show(g ? +g.dataset.rlG : at + (+n.dataset.rl), root); held = 1; stop(); });
