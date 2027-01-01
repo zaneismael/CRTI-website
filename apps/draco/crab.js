@@ -10,7 +10,7 @@ const css = `<style>.cb{display:grid;gap:18px}.cb-s{position:relative;height:min
 function view() {
   const F = FA[st.fault], p = PARTS[st.part], s = SP[st.sp], n = st.m + st.f, room = Math.floor(st.w / 12), W = [];
   if (st.m > 1) W.push(`${st.m} males may fight. One male with two or three females is the usual group.`); if (n > room) W.push(`${n} crabs is crowded for ${st.w} cm. About ${room} suits this size.`); if (st.land < 50) W.push('These crabs live mostly on land. Give them at least half, ideally two thirds.');
-  return css + `<div class="cb"><div><h2>DRACO™ Marsh</h2><p>A living twin of a vampire crab paludarium, where land and water share one glass box.</p></div>
+  return css + `<div class="cb"><div><h2>DRACO™ Marsh</h2><p>A living twin of a vampire crab paludarium, where land and water share one glass box.</p></div>${/marsh/.test(location.pathname) ? '<section class="slab row sp"><div style="flex:1 1 280px"><h3>The small life runs this box</h3><p>Springtails and isopods eat mould and droppings, and the crabs eat them. See what yours should have, and where to buy it.</p></div><button class="go" data-v="small">Open Microfauna</button></section>' : ''}
   <div class="cb-s" id="cb-s"><div class="cb-n"><b>${s[0]}s</b><b class="${F[1] ? 'bad' : ''}" role="status">${F[0]}</b></div></div><p class="s mut">Drag to turn it, and tap a glowing sensor. Readings are simulated.</p>
   <div class="cb-p">${Object.keys(PARTS).map(k => `<button data-cb="part:${k}" aria-pressed="${k === st.part}" class="${F[1] === k ? 'bad' : ''}"><span>${PARTS[k][0]}</span><b>${val(k)}</b></button>`).join('')}</div>
   <section class="slab stack" aria-live="polite"><h3>${p[0]}: ${val(st.part)}</h3><p>${p[2]}.</p>${F[1] ? `<p><b>${F[0]}.</b> ${F[3]}</p>` : ''}</section>

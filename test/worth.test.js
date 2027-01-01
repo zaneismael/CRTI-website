@@ -1,0 +1,7 @@
+// The breeder's payback sum is the product's promise, so it must be plain arithmetic and never claim a gain without evidence.
+import test from 'node:test'; import assert from 'node:assert/strict'; import fs from 'node:fs'; import vm from 'node:vm';
+const read = f => fs.readFileSync(new URL('../' + f, import.meta.url), 'utf8'), b = {}; b.window = b; vm.createContext(b); vm.runInContext(read('apps/remora/worth.js'), b); const { sum } = b.WORTH, m = (born, sold, hours, cost, kit) => ({ born, sold, hours, cost, kit });
+test('before, after, gain and payback', () => { const r = sum([m(100, 50, 10, 100, false), m(100, 80, 5, 0, true), m(100, 80, 5, 0, true)], 10, 20, 1000); assert.equal(r.before, 200); assert.equal(r.after, 700); assert.equal(r.gain, 500); assert.equal(r.total, 1000); assert.ok(r.paid); assert.equal(r.liveB, .5); assert.equal(r.liveA, .8); });
+test('no claim without a month of each', () => { for (const k of [true, false]) { const r = sum([m(100, 50, 1, 0, k)], 10, 20, 10); assert.ok(!r.both && !r.paid && r.gain === 0); } assert.ok(!sum([], 1, 1, 1).both); });
+test('a loss is shown as a loss', () => { const r = sum([m(10, 9, 0, 0, false), m(10, 2, 0, 0, true)], 10, 0, 100); assert.ok(r.gain < 0 && !r.paid); assert.equal(r.left, 170); });
+test('both apps carry the same file', () => { assert.equal(read('apps/remora/worth.js'), read('apps/draco/worth.js')); assert.equal(read('apps/remora/micro.js'), read('apps/draco/micro.js')); });

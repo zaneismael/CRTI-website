@@ -38,6 +38,8 @@ export function swimMat(time, { amp = .1, k = 5, f = 6, len = 1, axis = 'x', rou
       float ph = uT * ${f.toFixed(2)};
       #ifdef USE_INSTANCING
         ph += instanceMatrix[3].x * 3. + instanceMatrix[3].y * 5.;
+      #else
+        ph += modelMatrix[3].y * 7.;
       #endif
       ${axis === 'x' ? `float w = clamp(.62 - transformed.z / ${len.toFixed(3)}, .06, 1.2); transformed.x += sin(ph + transformed.z * ${k.toFixed(2)}) * w * w * ${amp.toFixed(4)};` : `float w = abs(transformed.x); transformed.y += sin(ph - w * ${k.toFixed(2)}) * w * w * ${amp.toFixed(4)};`}`); };
   m.customProgramCacheKey = () => [amp, k, f, len, axis].join(); return m;
@@ -61,7 +63,7 @@ export function remoraFish(T, L = .42) {
 }
 /* Reef fish are painted side-on like a field guide plate, then wrapped on a real body shape with thin fins. */
 const FW = 1024, FH = 640, FX = 90, FS = 850;
-function fish(T, { L, out, wide, art, swim }) {
+export function fish(T, { L, out, wide, art, swim }) {
   const cv = document.createElement('canvas'); cv.width = FW; cv.height = FH; const x = cv.getContext('2d'), at = (p, k) => { let i = 1; while (i < out.length - 1 && out[i][0] < p) i++; const a = out[Math.max(0, i - 2)], b = out[i - 1], c = out[i], d = out[Math.min(out.length - 1, i + 1)], t = clamp((p - b[0]) / (c[0] - b[0])), m0 = (c[k] - a[k]) / (c[0] - a[0]) * (c[0] - b[0]), m1 = (d[k] - b[k]) / (d[0] - b[0]) * (c[0] - b[0]); return (2 * t ** 3 - 3 * t * t + 1) * b[k] + (t ** 3 - 2 * t * t + t) * m0 + (3 * t * t - 2 * t ** 3) * c[k] + (t ** 3 - t * t) * m1; };
   const body = new Path2D(), x0 = out[0][0], x1 = out.at(-1)[0], N = 70; for (let i = 0; i <= N; i++) { const p = x0 + (x1 - x0) * i / N; i ? body.lineTo(p, at(p, 1)) : body.moveTo(p, at(p, 1)); } for (let i = N; i >= 0; i--) { const p = x0 + (x1 - x0) * i / N; body.lineTo(p, at(p, 2)); } body.closePath();
   art.fins(x); x.save(); x.clip(body); art.body(x); const r = rand(77); for (let i = 0; i < 1500; i++) { const p = x0 + r() * (x1 - x0), q = 120 + r() * 400; x.strokeStyle = `rgba(255,255,255,${r() * .07})`; x.lineWidth = 1.4; x.beginPath(); x.arc(p, q, 5, -1, 1); x.stroke(); }
@@ -74,12 +76,12 @@ function fish(T, { L, out, wide, art, swim }) {
   const mat = (o) => { const z = swimMat(T, { ...swim, len: L }); z.vertexColors = false; z.map = map; z.roughness = .42; Object.assign(z, o); const key = z.customProgramCacheKey(); z.customProgramCacheKey = () => key + (o.alphaTest ? 'f' : 'b'); return z; };
   const g3 = new THREE.Group(); g3.add(new THREE.Mesh(mk(pos, uv, idx), mat({}))); const f = new THREE.Mesh(mk(cp, cu, ci), mat({ alphaTest: .35 })); g3.add(f); g3.userData.fin = (paintFin, w, h, place) => { const c = document.createElement('canvas'); c.width = w; c.height = h; paintFin(c.getContext('2d')); const tx = new THREE.CanvasTexture(c); tx.colorSpace = THREE.SRGBColorSpace; for (const s of [1, -1]) { const pl = new THREE.Mesh(new THREE.PlaneGeometry(w * k, h * k).translate(-w * k / 2, 0, 0).rotateY(-Math.PI / 2), new THREE.MeshStandardMaterial({ map: tx, alphaTest: .3, side: DS, roughness: .5 })); place(pl, s); g3.add(pl); } }; return g3;
 }
-const poly = (x, c, pts) => { x.fillStyle = c; x.beginPath(); pts.forEach((p, i) => i ? p.length > 2 ? x.quadraticCurveTo(...p) : x.lineTo(...p) : x.moveTo(...p)); x.closePath(); x.fill(); };
-const rays = (x, c, a, b, n, w = 2) => { x.strokeStyle = c; x.lineWidth = w; for (let i = 0; i <= n; i++) { const t = i / n; x.beginPath(); x.moveTo(a[0] + (a[2] - a[0]) * t, a[1] + (a[3] - a[1]) * t); x.lineTo(b[0] + (b[2] - b[0]) * t, b[1] + (b[3] - b[1]) * t); x.stroke(); } };
-const eye = (x, ex, ey, r, iris) => { for (const [k, c] of [[1.12, 'rgba(0,0,0,.45)'], [1, iris], [.62, '#04070a']]) { x.fillStyle = c; x.beginPath(); x.arc(ex, ey, r * k, 0, 7); x.fill(); } x.fillStyle = 'rgba(255,255,255,.85)'; x.beginPath(); x.arc(ex - r * .22, ey - r * .28, r * .17, 0, 7); x.fill(); };
-const gill = (x, gx, y0, y1, c = 'rgba(0,0,0,.32)') => { x.strokeStyle = c; x.lineWidth = 5; x.beginPath(); x.moveTo(gx, y0); x.quadraticCurveTo(gx + 40, (y0 + y1) / 2, gx - 6, y1); x.stroke(); };
-const mouth = (x, mx, my, l = 26) => { x.strokeStyle = 'rgba(0,0,0,.6)'; x.lineWidth = 4; x.beginPath(); x.moveTo(mx, my); x.quadraticCurveTo(mx + l * .6, my + 3, mx + l, my + 10); x.stroke(); };
-const smallFin = (c, ray) => (x) => { poly(x, c, [[196, 60], [120, 10, 20, 26], [2, 62, 22, 100], [120, 112, 196, 74]].map((p) => p)); rays(x, ray, [190, 64, 190, 72], [22, 28, 24, 98], 9); };
+export const poly = (x, c, pts) => { x.fillStyle = c; x.beginPath(); pts.forEach((p, i) => i ? p.length > 2 ? x.quadraticCurveTo(...p) : x.lineTo(...p) : x.moveTo(...p)); x.closePath(); x.fill(); };
+export const rays = (x, c, a, b, n, w = 2) => { x.strokeStyle = c; x.lineWidth = w; for (let i = 0; i <= n; i++) { const t = i / n; x.beginPath(); x.moveTo(a[0] + (a[2] - a[0]) * t, a[1] + (a[3] - a[1]) * t); x.lineTo(b[0] + (b[2] - b[0]) * t, b[1] + (b[3] - b[1]) * t); x.stroke(); } };
+export const eye = (x, ex, ey, r, iris) => { for (const [k, c] of [[1.12, 'rgba(0,0,0,.45)'], [1, iris], [.62, '#04070a']]) { x.fillStyle = c; x.beginPath(); x.arc(ex, ey, r * k, 0, 7); x.fill(); } x.fillStyle = 'rgba(255,255,255,.85)'; x.beginPath(); x.arc(ex - r * .22, ey - r * .28, r * .17, 0, 7); x.fill(); };
+export const gill = (x, gx, y0, y1, c = 'rgba(0,0,0,.32)') => { x.strokeStyle = c; x.lineWidth = 5; x.beginPath(); x.moveTo(gx, y0); x.quadraticCurveTo(gx + 40, (y0 + y1) / 2, gx - 6, y1); x.stroke(); };
+export const mouth = (x, mx, my, l = 26) => { x.strokeStyle = 'rgba(0,0,0,.6)'; x.lineWidth = 4; x.beginPath(); x.moveTo(mx, my); x.quadraticCurveTo(mx + l * .6, my + 3, mx + l, my + 10); x.stroke(); };
+export const smallFin = (c, ray) => (x) => { poly(x, c, [[196, 60], [120, 10, 20, 26], [2, 62, 22, 100], [120, 112, 196, 74]].map((p) => p)); rays(x, ray, [190, 64, 190, 72], [22, 28, 24, 98], 9); };
 export function clown(T) {
   const o = '#f2701d', k = '#1b1210', w = '#f6f3ea';
   const g = fish(T, { L: .3, wide: .095, swim: { amp: .05, k: 9, f: 8 }, out: [[90, 335, 345], [130, 268, 398], [200, 206, 446], [310, 162, 486], [440, 158, 494], [580, 196, 462], [690, 250, 412], [770, 278, 384]], art: {
