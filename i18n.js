@@ -71,6 +71,8 @@ What a team diver should see, and when|Ce qu’un plongeur d’équipe doit voir
 What we found|Ce que nous avons constaté|ما الذي توصلنا إليه
 How each version gets tested|Comment chaque version sera testée|كيف ستُختبر كل نسخة
 The clip-on kit, as a digital twin|Le kit à clipser, en jumeau numérique|العدّة القابلة للتركيب، بتوأم رقمي
+Something is coming.|Quelque chose arrive.|شيء ما قادم.
+The Citadel opens soon|La Citadelle ouvre bientôt|القلعة تفتح أبوابها قريباً
 Knowledge is our Citadel. Intelligence is our Raven.|Le savoir est notre citadelle. L’intelligence est notre corbeau.|المعرفة قلعتنا، والذكاء غرابنا.
 A watchful companion for aquariums|Un compagnon qui veille sur votre aquarium|رفيق يسهر على حوض أسماكك
 Intelligence Beyond Scales|L’intelligence, au-delà des écailles|ذكاء يتجاوز الحراشف
