@@ -11,6 +11,19 @@ float fb(vec3 p){return ns(p)*.5+ns(p*2.1+3.)*.27+ns(p*4.3+7.)*.15+ns(p*9.1)*.08
 vec2 h2(vec2 p){return fract(sin(vec2(dot(p,vec2(127.1,311.7)),dot(p,vec2(269.5,183.3))))*43758.5);}
 float ce(vec2 p,float t){vec2 i=floor(p),f=fract(p);float a=9.,b=9.;for(int y=-1;y<2;y++)for(int x=-1;x<2;x++){vec2 g=vec2(float(x),float(y)),o=h2(i+g);o=.5+.42*sin(t+6.283*o);float d=length(g+o-f);if(d<a){b=a;a=d;}else if(d<b)b=d;}return b-a;}
 float ca(vec2 p,float t){p+=vec2(sin(p.y*1.3+t*.5),cos(p.x*1.1-t*.4))*.22;float a=ce(p,t),b=ce(p*1.7+4.,t*1.2);return pow(1.-smoothstep(0.,.34,a),2.)*.75+pow(1.-smoothstep(0.,.4,b),2.)*.4;}`;
+/* skin: how high each point of a scale stands (gH), and a tint that darkens the gaps. See fauna.js for the kinds */
+const HIDE = `float lap(vec2 q,out float e,out float y){e=0.;y=0.;float r=floor(q.x);for(int i=1;i>=0;i--){float w=r-float(i),d=(q.x-w)/1.72,o=mod(w,2.)*.5,c=q.y-o-floor(q.y-o+.5),m=.53*sqrt(max(0.,1.-d*d*d*d));if(d>=0.&&d<1.&&abs(c)<m){e=1.-max(abs(c)/max(m,.01),d*d*d);y=c;return .25+d*.75-abs(c)*abs(c)*1.2;}}return 0.;}
+float bead(vec2 q,float j,out float e){vec2 i=floor(q);float b=9.;for(int a=-1;a<2;a++)for(int c=-1;c<2;c++){vec2 g=i+vec2(float(a),float(c)),o=h2(g)*j+vec2(.5-j*.5);b=min(b,length(g+o-q));}e=clamp(1.-b*1.7,0.,1.);return sqrt(e);}
+vec3 hide(vec2 q,float k){float e=0.,y=0.,h=0.;vec3 t=vec3(1.);
+if(k<1.5){h=lap(q,e,y);h+=smoothstep(.13,0.,abs(y))*.45*step(.02,e);t=vec3(.62+.5*smoothstep(0.,.3,e));t+=smoothstep(.12,0.,abs(y))*.12;}
+else if(k<2.5){h=bead(q,.5,e)*.5;t=vec3(.74+.34*e);float f=0.;float b=bead(q*.2,.7,f);if(f>.5){h+=smoothstep(.5,.85,f)*1.3;t*=1.+.18*smoothstep(.5,.9,f);}}
+else if(k<3.5){h=bead(q,.4,e)*.32;t=vec3(.86+.2*e);}
+else if(k<4.5){float b=min(q.y,34.-q.y);if(b<4.3){float f=fract(q.x*.8);h=f*.9;e=smoothstep(0.,.12,f)*smoothstep(4.3,3.9,b);t=vec3(.72+.3*e);}else{h=lap(q,e,y)*.8;t=vec3(.58+.5*smoothstep(0.,.28,e));}}
+else if(k<5.5){h=ns(vec3(q*.9,1.))*.2+ns(vec3(q*2.6,4.))*.06;t=vec3(.94+.1*ns(vec3(q*.9,2.)));}
+else if(k<6.5){h=lap(q,e,y)*.7;t=vec3(.6+.48*smoothstep(0.,.25,e));}
+else if(k>7.5&&k<8.5){h=lap(q,e,y)*.5;t=vec3(.72+.34*smoothstep(0.,.3,e));}
+else if(k>8.5){float f=fract(q.x+abs(fract(q.y*.5+.25)-.5)*.9);h=f*.7;t=vec3(.66+.4*smoothstep(0.,.16,f));}
+gH=h;return t;}`;
 const MOVE = `vec3 transformed=position;if(uSwim>0.){float a_=.5-position.x;transformed.z+=sin(uT*uF+position.x*5.5)*uSwim*a_*a_*.34;}
 #ifdef SWAY
 {vec4 w_=modelMatrix*vec4(transformed,1.);vec3 d_=vec3(sin(uT*1.1+w_.x*4.+w_.z*3.),0.,cos(uT*.8+w_.x*3.)*.7)*aE.y*uSway;transformed+=(inverse(modelMatrix)*vec4(d_,0.)).xyz;}
@@ -52,25 +65,27 @@ window.TWIN3 = cv => {
     const m = new T.MeshPhysicalMaterial({ vertexColors: true, side: 2, roughness: .8, metalness: 0, clearcoat: .0001, clearcoatRoughness: .25 }), u = m.userData.u = own();
     m.onBeforeCompile = s => {
       Object.assign(s.uniforms, uG, u); s.vertexShader = vert(s.vertexShader);
-      s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>\nvarying vec3 vO,vW,vNw;varying float vE,vS;uniform vec3 uFog,uBox,uHi,uAv;uniform float uT,uWet,uTop,uGrey,uLit,uHeat,uScan,uWarmX,uHk,uSkin,uTx,uFh;uniform sampler2D uPic;float gM,gL,gR,gW;vec3 gB;\n${NOISE}`)
+      s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>\nvarying vec3 vO,vW,vNw;varying float vE,vS;uniform vec3 uFog,uBox,uHi,uAv;uniform float uT,uWet,uTop,uGrey,uLit,uHeat,uScan,uWarmX,uHk,uSkin,uTx,uFh;uniform sampler2D uPic;float gM,gL,gR,gW,gK,gH;vec2 gC;vec3 gB;\n${NOISE}\n${HIDE}`)
       .replace('#include <color_fragment>', `vec3 K=vColor;if(uTx>.5){vec2 q=vec2((.4-vO.x)/.92,.5-vO.y/(uFh*2.5));vec4 s_=texture2D(uPic,clamp(q,.01,.99));float in_=step(0.,q.x)*step(q.x,1.)*step(0.,q.y)*step(q.y,1.);K=mix(mix(vColor,uAv,.85),s_.rgb,s_.a*in_);}
 K=pow(max(K,0.),vec3(1.65))*1.08;float lu_=dot(vColor,vec3(.33)),sat=max(vColor.r,max(vColor.g,vColor.b))-min(vColor.r,min(vColor.g,vColor.b));
-gL=clamp(vS*6.,0.,1.)*(1.-uSkin);gM=step(.2,vColor.r-vColor.b)*step(vColor.g,.62)*step(.5,vColor.r)*step(vColor.r,.76)*step(vColor.b,.36)*(1.-uSkin)*step(vE,.5)*(1.-gL);
-gR=step(vColor.b-vColor.r,.09)*(1.-step(lu_,.27))*(1.-uSkin)*(1.-gM)*(1.-gL)*step(vE,.3)*step(-.2,vE);gM=max(gM,step(vE,-.7));gW=0.;
+gL=clamp(vS*6.,0.,1.)*(1.-step(.5,uSkin));gM=step(.2,vColor.r-vColor.b)*step(vColor.g,.62)*step(.5,vColor.r)*step(vColor.r,.76)*step(vColor.b,.36)*(1.-step(.5,uSkin))*step(vE,.5)*(1.-gL);
+gR=step(vColor.b-vColor.r,.09)*(1.-step(lu_,.27))*(1.-step(.5,uSkin))*(1.-gM)*(1.-gL)*step(vE,.3)*step(-.2,vE);gM=max(gM,step(vE,-.7)*(1.-step(.5,uSkin)));gW=0.;
 if(gR>.5){float a_=fb(vO*9.),b_=ns(vO*70.),c_=ns(vO*190.);K*=.62+.9*a_;K*=.82+.3*b_;K=mix(K,K*vec3(1.25,1.08,.86),smoothstep(.45,.75,ns(vO*5.+9.))*.55);K*=.86+.26*c_;}
 if(gL>.5){K*=.7+.5*ns(vO*24.);}
-if(uSkin>.5){vec2 q=vec2(vO.x*74.,atan(vO.y,abs(vO.z)+.001)*14.);q.x+=step(1.,mod(q.y,2.))*.5;vec2 g=fract(q)-.5;K*=.8+.3*smoothstep(.6,.05,length(g+vec2(.2,0.)));K*=.9+.2*ns(vO*30.);}
+gK=uSkin>1.5&&vE<-90.?floor(-vE/100.):0.;gC=vec2(vS,-vE-gK*100.-1.);if(gK>.5)K=pow(max(vColor,0.),vec3(1.9))*1.05*hide(gC,gK);
+if(uSkin>.9&&uSkin<1.5){vec2 q=vec2(vO.x*74.,atan(vO.y,abs(vO.z)+.001)*14.);q.x+=step(1.,mod(q.y,2.))*.5;vec2 g=fract(q)-.5;K*=.8+.3*smoothstep(.6,.05,length(g+vec2(.2,0.)));K*=.9+.2*ns(vO*30.);}
 float in2=step(abs(vW.x),uBox.x)*step(abs(vW.z),uBox.z)*step(0.,vW.y);gW=uWet*in2*step(vW.y,uTop);
 if(uWet>.5&&in2>.5&&gR>.5&&vNw.y>.2){float alg=smoothstep(.5,.78,fb(vO*6.+2.));float up_=step(.075,vW.y/max(uBox.y,.01));K=mix(K,vec3(.52,.44,.33)*(.6+.9*lu_),smoothstep(.35,.7,ns(vO*11.))*.6*up_);K=mix(K,vec3(.5,.12,.36)*(.7+.7*lu_),alg*.72*up_);}
 if(vW.y<-.001&&gM<.5&&vE<.2)K=vec3(.045,.052,.06)*(.7+.6*fb(vO*3.))*(.85+.3*ns(vO*120.));gB=K;diffuseColor.rgb=K*(1.-clamp(vE,0.,1.)*.6);`)
-      .replace('#include <roughnessmap_fragment>', 'float roughnessFactor=mix(mix(mix(.42,.9,gR),.55,gL),.24,gM);if(uSkin>.5)roughnessFactor=.36;if(gW>.5)roughnessFactor*=.82;if(vW.y<-.001&&gM<.5)roughnessFactor=.34;')
-      .replace('#include <metalnessmap_fragment>', 'float metalnessFactor=vE<-.7?.38:gM*.82;')
-      .replace('#include <normal_fragment_maps>', `{float am=gR*.55+gL*.12+(1.-gR)*(1.-gM)*(1.-uSkin)*.03;float fq=gR>.5?30.:44.;vec3 e_=vec3(.012,0.,0.);vec3 p_=vO*fq;float n0=fb(p_);vec3 gr=vec3(fb(p_+e_.xyy*fq)-n0,fb(p_+e_.yxy*fq)-n0,fb(p_+e_.yyx*fq)-n0);if(uSkin>.5){vec2 q=vec2(vO.x*74.,atan(vO.y,abs(vO.z)+.001)*14.);q.x+=step(1.,mod(q.y,2.))*.5;vec2 g=fract(q)-.5;float ed=smoothstep(.62,.2,length(g+vec2(.16,0.)));gr=vec3(g*.045*ed,0.);am=.6;}normal=normalize(normal-(viewMatrix*vec4(gr,0.)).xyz*am*2.2);}`)
+      .replace('#include <roughnessmap_fragment>', 'float roughnessFactor=mix(mix(mix(.42,.9,gR),.55,gL),.24,gM);if(uSkin>.5)roughnessFactor=gK>.5?(gK>4.5&&gK<5.5?.3:gK>3.5&&gK<4.5?.34:gK>5.5?.4:.62):.36;if(gW>.5)roughnessFactor*=.82;if(vW.y<-.001&&gM<.5)roughnessFactor=.34;')
+      .replace('#include <metalnessmap_fragment>', 'float metalnessFactor=uSkin>.5?0.:vE<-.7?.38:gM*.82;')
+      .replace('#include <normal_fragment_maps>', `{float am=gR*.55+gL*.12+(1.-gR)*(1.-gM)*(1.-step(.5,uSkin))*.03;float fq=gR>.5?30.:44.;vec3 e_=vec3(.012,0.,0.);vec3 p_=vO*fq;float n0=fb(p_);vec3 gr=vec3(fb(p_+e_.xyy*fq)-n0,fb(p_+e_.yxy*fq)-n0,fb(p_+e_.yyx*fq)-n0);if(uSkin>.9&&uSkin<1.5){vec2 q=vec2(vO.x*74.,atan(vO.y,abs(vO.z)+.001)*14.);q.x+=step(1.,mod(q.y,2.))*.5;vec2 g=fract(q)-.5;float ed=smoothstep(.62,.2,length(g+vec2(.16,0.)));gr=vec3(g*.045*ed,0.);am=.6;}normal=normalize(normal-(viewMatrix*vec4(gr,0.)).xyz*am*2.2);
+if(gK>.5){float fw=max(fwidth(gC.x),fwidth(gC.y)),nr=smoothstep(.75,.18,fw);if(nr>0.){vec3 sx=dFdx(-vViewPosition),sy=dFdy(-vViewPosition);float ln=max(length(sx),length(sy))/max(fw,.001)*(gK>1.5&&gK<3.5?.5:.62);vec2 dh=vec2(dFdx(gH),dFdy(gH))*ln*nr;dh=clamp(dh,-length(sx)*1.6,length(sx)*1.6);vec3 r1=cross(sy,normal),r2=cross(normal,sx);float dt=dot(sx,r1);normal=normalize(abs(dt)*normal-sign(dt)*(dh.x*r1+dh.y*r2));}}}`)
       .replace('#include <clearcoat_normal_fragment_maps>', 'clearcoatNormal=normal;')
-      .replace('#include <lights_physical_fragment>', '#include <lights_physical_fragment>\nif(uSkin>.5)material.clearcoat=.55;if(gW>.5)material.clearcoat=max(material.clearcoat,.18);')
+      .replace('#include <lights_physical_fragment>', '#include <lights_physical_fragment>\nif(uSkin>.5)material.clearcoat=gK>.5?(gK>3.5?.45:.04):.55;if(gW>.5)material.clearcoat=max(material.clearcoat,.18);')
       .replace('#include <opaque_fragment>', `vec3 Nw=inverseTransformDirection(normal,viewMatrix);
 if(gL>.5)outgoingLight+=gB*pow(max(0.,dot(-Nw,normalize(vec3(-.3,1.,.4)))),1.)*1.1*uLit;
-if(gW>.5){float dp=clamp((uTop-vW.y)/max(uBox.y,.01),0.,1.),k=ca(vW.xz*7.+vW.y*1.6,uT*.8);outgoingLight+=gB*k*max(Nw.y,.08)*1.15*uLit*(1.-dp*.35);outgoingLight*=mix(vec3(1.),vec3(.74,.95,1.),dp*mix(.45,.2,uSkin));
+if(gW>.5){float dp=clamp((uTop-vW.y)/max(uBox.y,.01),0.,1.),k=ca(vW.xz*7.+vW.y*1.6,uT*.8);outgoingLight+=gB*k*max(Nw.y,.08)*1.15*uLit*(1.-dp*.35);outgoingLight*=mix(vec3(1.),vec3(.74,.95,1.),dp*mix(.45,.2,min(uSkin,1.)));
 vec3 rd=normalize(vW-cameraPosition);vec3 ta=(sign(rd)*vec3(uBox.x,uTop,uBox.z)+vec3(0.,0.,0.)-vW)/rd;float back=0.;{vec3 ib=-rd;vec3 t1=(vec3(uBox.x,uTop,uBox.z)*sign(ib)*vec3(1.,step(0.,ib.y),1.)-vW)/ib;back=max(0.,min(t1.x,min(t1.y,t1.z)));}float fogA=1.-exp(-back*.15);outgoingLight=mix(outgoingLight,uFog*vec3(.75,1.05,1.12)*(.35+.75*uLit)*(1.-dp*.3),fogA);outgoingLight+=vec3(.3,.05,0.)*uHeat*.16;}
 if(uWarmX>-9.&&in2>.5){float w=exp(-pow((vW.x-uWarmX)*2.2,2.))*uHeat;outgoingLight+=gB*vec3(1.,.56,.22)*w*.9*max(Nw.y,.2);}
 outgoingLight=mix(outgoingLight,pow(max(vColor,0.),vec3(2.2))*mix(.5,2.6,uLit),clamp(vE,0.,1.));
@@ -94,7 +109,7 @@ if(uScan<1.){float y=vW.y/max(uBox.y,.01),k=uScan*1.35-.1;if(y>k){float gr=step(
     const asp = W / H; cam.fov = (asp < 1 ? .98 : .72) * 180 / Math.PI; cam.aspect = asp; cam.updateProjectionMatrix(); inv.fromArray(U.uV); cam.matrixWorldInverse.multiplyMatrices(cam.projectionMatrixInverse, inv); cam.matrixWorld.copy(cam.matrixWorldInverse).invert();
     const v3 = (u, a) => a && u.value.set(a[0], a[1], a[2]); for (const n of ['uT', 'uWet', 'uTop', 'uGrey', 'uHeat', 'uScan', 'uWarmX', 'uAsp']) uG[n].value = U[n] ?? uG[n].value; uG.uLit.value = U.uLit ?? 1; uG.uAsp.value = asp; v3(uG.uFog, U.uFog); v3(uG.uBox, U.uBox);
     const wet = U.uWet > 0, L = uG.uLit.value; sun.position.set(wet ? -.55 : -1.3, 4.2, wet ? 1.1 : 1.9); sun.intensity = (wet ? 4.4 : 3.6) * (.25 + .8 * L); sun.color.set(wet ? '#f4fbff' : '#fff2dd'); sky.intensity = (wet ? .5 : .7) + .5 * L; S.environmentIntensity = .6 + .45 * L;
-    const dome = !wet && U.uWarmX > -9 ? U.uHeat : 0; spot.intensity = dome * 7; spot.position.set(U.uWarmX || 0, uG.uBox.value.y * 1.12, 0); spot.target.position.set(U.uWarmX || 0, 0, .02);
+    const dome = !wet && U.uWarmX > -9 ? U.uHeat : 0; spot.intensity = dome * 4.2; spot.position.set(U.uWarmX || 0, uG.uBox.value.y * 1.12, 0); spot.target.position.set(U.uWarmX || 0, 0, .02);
     const n = {}; for (const k in pool) for (const q of pool[k]) q.visible = false; let ord = 0;
     for (const d of list) {
       if (d.mode > 2.5) continue; const kind = d.mode > 1.5 ? d.a > .2 ? 'water' : 'glass' : d.add ? 'add' : d.blend && d.a < .99 ? d.hk > .3 ? 'tint' : 'flat' : 'solid', i = n[kind] = (n[kind] ?? -1) + 1, P = pool[kind] ||= []; let q = P[i];
