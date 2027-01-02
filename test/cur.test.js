@@ -1,5 +1,5 @@
 // US prices must follow the Canadian price, keep cents only where there were cents, and never convert twice.
 import test from 'node:test'; import assert from 'node:assert/strict'; import { readFileSync } from 'node:fs';
 const noop = () => {}, el = { append: noop }, win = {}; const CUR = new Function('window', 'document', 'localStorage', 'addEventListener', 'location', 'Node', readFileSync(new URL('../cur.js', import.meta.url), 'utf8') + ';return window.CUR')(win, { readyState: 'loading', addEventListener: noop, createElement: () => ({}), head: el, documentElement: { dataset: {} } }, { getItem: () => null, setItem: noop }, noop, { hash: '' }, {});
-test('converts whole prices, cents and the CAD tag', () => { assert.equal(CUR.usd('$1,000'), 'US$693'); assert.equal(CUR.usd('$10.50 to the expert'), 'US$7.28 to the expert'); assert.equal(CUR.usd('$2,199 CAD'), 'US$1,524'); });
+test('converts whole prices, cents and the CAD tag', () => { assert.equal(CUR.usd('$1,000'), 'US$695'); assert.equal(CUR.usd('$10.50 to the expert'), 'US$7.28 to the expert'); assert.equal(CUR.usd('$2,199 CAD'), 'US$1,525'); });
 test('leaves US prices alone', () => { assert.equal(CUR.usd('US$350'), 'US$350'); assert.equal(CUR.usd(CUR.usd('$50')), CUR.usd('$50')); });

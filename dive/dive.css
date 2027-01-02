@@ -146,3 +146,6 @@
 .rd[data-mode=diver] .rd-hud{width:min(364px,60%);background:radial-gradient(80% 74% at 55% 42%,rgba(0,24,34,.72),rgba(0,26,36,.42) 64%,rgba(0,26,36,.1))}.rd[data-mode=diver] .rd-hud::before{border-radius:16px 16px 16px 40px;border-color:rgba(190,243,255,.26);border-top-color:rgba(235,253,255,.7)}.rd[data-mode=diver] .rd-hud::after{border-radius:16px 16px 16px 40px;opacity:.6}
 .hx-m b{letter-spacing:-.02em}.hx-bar{height:6px;border-radius:3px;overflow:hidden}.hx-bar u{border-radius:3px;text-decoration:none;background:linear-gradient(90deg,#7fe6f4,#8ff5cd);transition:width .6s}.hot .hx-bar u{background:#ff8d6c}.hx-r{border-top:1px solid rgba(190,240,255,.2);padding-top:8px;margin-top:9px}
 @container(max-width:620px){.rd[data-mode=diver] .rd-hud{width:86%}}
+
+/* step names on a phone: one row to swipe, never on top of each other */
+@container(max-width:760px){.rd ol.wk-l{gap:8px;padding-bottom:6px}.rd .wk-l li{flex:none}.rd .wk-l button{border-color:var(--ln)}}

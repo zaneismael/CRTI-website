@@ -175,12 +175,12 @@ const WHY = {
 const account = id => { const a = ACC[id] || ['Member']; return { title: a[0], log: a[1] || WORK[0], fields: a[2] || WORK[1], why: WHY[id] || '' }; };
 /* Devices. The prices match store.js, and a test checks it. "sale" is off for dive gear: a person's life can depend on it, so testers prove it first. */
 const DEVICES = {
-  nano: { name: 'REMORA Nano', price: 714, when: '8 to 12 weeks after a run closes', reads: 'Water temperature, level, leaks and movement', for: ['fish', 'service', 'school', 'exotic'], sale: true },
-  standard: { name: 'REMORA Standard', price: 1374, when: '8 to 12 weeks after a run closes', reads: 'Everything in Nano, with salinity, pH and a microscope', for: ['fish', 'marine', 'breed', 'store', 'service', 'public', 'coral', 'hatch', 'aquap', 'lab', 'waterq', 'venue'], sale: true },
-  pro: { name: 'REMORA Pro', price: 2199, when: '8 to 12 weeks after a run closes', reads: 'Everything in Standard, with a second camera and dosing', for: ['marine', 'aqua', 'breed', 'store', 'public', 'coral', 'hatch', 'aquap', 'lab', 'venue'], sale: true },
-  scout: { name: 'DRACO Scout', price: 494, when: '8 to 12 weeks after a run closes', reads: 'Basking heat, the cool end and humidity', for: ['rept', 'breed', 'school', 'zoo', 'exotic', 'vet', 'rstore', 'rescue', 'insect', 'terr'], sale: true },
-  marsh: { name: 'DRACO Marsh', price: 659, when: '8 to 12 weeks after a run closes', reads: 'Air, water, humidity, level and leaks', for: ['rept', 'zoo', 'exotic', 'rstore', 'rescue', 'amph', 'terr'], sale: true },
-  dive: { name: 'REMORA DiveBot sensor kit', price: 1349, when: 'after your certificate is checked and your waiver is signed', reads: 'Depth, water temperature, heart rate and breathing', for: ['dive'], sale: false }
+  nano: { name: 'REMORA Nano', price: 725, when: '8 to 12 weeks after a run closes', reads: 'Water temperature, level, leaks and movement', for: ['fish', 'store', 'service', 'school', 'exotic'], sale: true },
+  standard: { name: 'REMORA Standard', price: 1750, when: '8 to 12 weeks after a run closes', reads: 'Everything in Nano, with salinity, pH and a microscope', for: ['fish', 'marine', 'breed', 'store', 'service', 'public', 'coral', 'hatch', 'aquap', 'lab', 'waterq', 'venue'], sale: true },
+  pro: { name: 'REMORA Pro', price: 2390, when: '8 to 12 weeks after a run closes', reads: 'Everything in Standard, with a second camera and dosing', for: ['marine', 'aqua', 'breed', 'store', 'public', 'coral', 'hatch', 'aquap', 'lab', 'venue'], sale: true },
+  scout: { name: 'DRACO Scout', price: 620, when: '8 to 12 weeks after a run closes', reads: 'Basking heat, the cool end and humidity', for: ['rept', 'breed', 'school', 'zoo', 'exotic', 'vet', 'rstore', 'rescue', 'insect', 'terr'], sale: true },
+  marsh: { name: 'DRACO Marsh', price: 675, when: '8 to 12 weeks after a run closes', reads: 'Air, water, humidity, level and leaks', for: ['rept', 'zoo', 'exotic', 'rstore', 'rescue', 'amph', 'terr'], sale: true },
+  dive: { name: 'REMORA DiveBot sensor kit', price: 2750, when: 'after your certificate is checked and your waiver is signed', reads: 'Depth, water temperature, heart rate and breathing', for: ['dive'], sale: false }
 };
 /* Tools: ideas with a working demonstration in tools.js. No price here, because none has been built. "soft" is a program, made to order through RavenForge. */
 const IDEA = 'A concept. No device has been built, and it is not on sale.', ORDER = 'Made to order through RavenForge, on a system you control. The demonstration here is a small sample of it.';
