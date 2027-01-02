@@ -52,3 +52,4 @@ Pushing to this repository does not change the live site.
 - `apps/ravenforge`, `apps/remora` and `apps/draco` are the full apps. REMORA Corals is `apps/remora/corals.html` and DRACO Marsh is `apps/draco/marsh.html`. After a change to an app's `index.html`, make the same change in those two files.
 - `apps/install.js` adds the Install button for phones and computers. Add `?install` to an app's address to open its panel straight away. Each app's `sw.js` lets it open without internet after the first visit.
 - `rfpage.js` is the RavenForge page: a short demonstration, then a handover to the app.
+- `apps/remora/corals3d.js` and `reef3d.js`: the coral app's 3D. Every coral is built in code from how that genus grows, with a lighter build for phones. `apps/remora/img/coral/` holds the list pictures, rendered from the same models.
