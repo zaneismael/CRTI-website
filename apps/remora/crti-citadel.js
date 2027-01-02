@@ -16,7 +16,7 @@
     draco: { name: 'DRACO', what: 'Reptile and terrarium intelligence', color: '#7fbf95', url: '../draco/index.html', open: true, chips: [['on', 'citadel'], ['active'], ['net']], sim: true },
     forge: { name: 'RavenForge', what: 'Private AI models you own', color: '#ff7a3d', url: '../ravenforge/index.html', open: true, chips: [['by', 'core'], ['safe', 'shield'], ['nexus']], note: 'forgeNote', noLink: true },
     vault: { name: 'Raven Vault', what: 'Financial intelligence', color: '#c4a46b', url: A + '5WPD8t5n79dJTob262bwSw', chips: [['on', 'citadel'], ['safe', 'shield'], ['id']], note: 'vaultNote', noLink: true },
-    hammurabi: { name: 'Hammurabi AI', what: 'Legal intelligence', color: '#c0a568', url: A + '9VWPMSBnuxqvEGyaa8SviG', chips: [['id'], ['safe', 'shield']], note: 'lawNote', noLink: true },
+    hammurabi: { name: 'HAMMURABI OS', what: 'For lawyers, part of RavenForge', color: '#c0a568', url: A + '9VWPMSBnuxqvEGyaa8SviG', chips: [['id'], ['safe', 'shield']], note: 'lawNote', noLink: true },
     crti: { name: 'CRTI', what: 'Corporate website', color: '#d9b477', url: '../../index.html', chips: [['on', 'citadel']], noLink: true }
   };
   /* English, French and Arabic are complete. Other languages translate the bar and show the panel in English. */
