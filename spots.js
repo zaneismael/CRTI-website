@@ -78,7 +78,7 @@ let feed = [], now = null, last = null;
 const get = k => { try { return JSON.parse(localStorage.getItem(k)) } catch { return null } }, put = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)) } catch {} };
 /* the company that fits a page best is shown there first, until a paid feed is loaded */
 const PIN = { divers: 'padi', dives: 'padi', 'divers-preorder': 'scubapro' };
-const PAGES = { home: '', remora: 'k', fishkeepers: 'k', divers: 'd', dives: 'd', 'divers-preorder': 'd', marine: 'r', research: 'r', universities: 'r', knowledge: 'r', lab: 'r', herp: 'h', draco: 'h', marsh: 'h', shop: '', demos: '', branches: '', products: '', entertainment: '', projects: '', pricing: '', network: '' };
+const PAGES = { home: '', niches: '', remora: 'k', fishkeepers: 'k', divers: 'd', dives: 'd', 'divers-preorder': 'd', marine: 'r', research: 'r', universities: 'r', knowledge: 'r', lab: 'r', herp: 'h', draco: 'h', marsh: 'h', shop: '', demos: '', branches: '', products: '', entertainment: '', projects: '', pricing: '' };
 const shuffle = a => { for (let i = a.length - 1; i > 0; i--) { const j = Math.random() * (i + 1) | 0; [a[i], a[j]] = [a[j], a[i]] } return a };
 /* A shuffled deck per audience is kept on the device, so nothing repeats until every card has been shown. */
 const mem = {};

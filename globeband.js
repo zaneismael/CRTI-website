@@ -5,7 +5,7 @@
 <p>A keeper in one country asks a question. Somewhere else, a vet, a researcher or someone keeping the same animal has already answered it. The Citadel is how those two find each other, and the record of it comes back to both.</p>
 <ul class="gb-l"><li><b>You decide what travels.</b> Nothing leaves your device until you send it.</li><li><b>Matched on what people know</b>, not on who paid to be seen.</li><li><b>Every product joins the same network</b>, from a home tank to a public aquarium.</li></ul>
 <p class="gb-r"><a class="btn go" href="#join">Join The Citadel</a><a class="btn" href="#network">See how a match happens</a></p>
-<p class="s mut">Drag the citadel to turn it. A picture of the plan: the network is not running yet.</p></div></div><div class="gb-g" id="gbg"></div></section>`;
+<p class="s mut">Drag the citadel to turn it. A picture of the plan, with invented messages.</p></div></div><div class="gb-g" id="gbg"></div></section>`;
   /* the citadel at sea, with ravens carrying messages in and out along the network */
   const after = () => {
     const el = document.getElementById('gbg'); if (!el || !window.CITNET) return;

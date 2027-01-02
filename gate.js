@@ -24,7 +24,7 @@ function panel() {
   const x = ST()[me];
   return `<button type="button" class="gt-b" data-gt="back">${x.b} <u>Change</u></button><h2 id="gt-h">${['A raven takes your record in', 'The Citadel looks for your match', 'Three people can help', 'The answer comes home'][run]}</h2><p class="gt-q">“${x.add}”</p><div class="gt-l">${x.m.map((m, i) => `<button type="button" data-gt="m:${i}" class="${run > 1 && hot >= i || run === 3 ? 'on' : ''}" ${run > 1 && hot >= i || run === 3 ? '' : 'disabled'}><strong>${m[2]}%</strong><span><b>${m[0]}</b>${m[1]}. Confidence ${CITCORE.confidence(...CITCORE.BEHIND[i]).word}</span></button>`).join('')}</div><p class="gt-a ${run === 3 ? 'on' : ''}">${run === 3 ? x.r : ''}</p><div class="gt-r">${joinBtn}<a class="btn" href="#${TO[me][1]}">See ${TO[me][2]}</a></div>`;
 }
-const draw = f => { $('.gt-p').innerHTML = panel() + '<p class="gt-n">People, places and matches are examples. The network is not running yet.</p>'; if (f) $(f)?.focus({ preventScroll: true }); };
+const draw = f => { $('.gt-p').innerHTML = panel() + '<p class="gt-n">People, places and matches are examples. These matches are invented to show the idea.</p>'; if (f) $(f)?.focus({ preventScroll: true }); };
 function pick(i) {
   stopAll(); me = i; info = 0; run = 0; hot = -1; R.idle(false); R.clear(); draw('.gt-b'); R.set(pts(0), 'you');
   if (calm) { run = 3; R.set(pts(3), 'you'); return draw('.gt-b'); }
@@ -58,9 +58,9 @@ function form() {
   if (location.hash === '#join') dispatchEvent(new Event('hashchange')); else location.hash = 'join';
   setTimeout(() => document.querySelector('.jn')?.scrollIntoView({ block: 'start' }), 60);
 }
-const member = () => /account/i.test(document.getElementById('joinb')?.textContent || '');
+const member = () => !!window.AUTH?.user || /account/i.test(document.getElementById('joinb')?.textContent || '');
 document.addEventListener('click', e => {
-  const a = e.target.closest('a[href="#join"]'); if (!a || D && D.contains(a) || member() || e.metaKey || e.ctrlKey) return;
+  const a = e.target.closest('a[href="#join"]'); if (!a || a.dataset.plainjoin || D && D.contains(a) || member() || e.metaKey || e.ctrlKey) return;
   e.preventDefault(); const k = KINDS[a.dataset.join], p = PAGE[location.hash.slice(1)]; open(k ?? p ?? -1);
 }, true);
 
