@@ -39,7 +39,7 @@ Pushing to this repository does not change the live site.
 - `showtank.js`, `colossus-biz.js` and `supabase/consultations.sql`: the REMORA Colossus showpiece aquarium, its savings sum and the consultation form. Run the SQL once in Supabase and the form starts sending by itself.
 - `citnetwork.js`, `account.js` and `supabase/citadel.sql`: The Citadel network and the account menu. Paste `supabase/setup.sql` into Supabase once and the network, the licence page and the consultation form all open by themselves. After changing one of the SQL files, run `node scripts/setup-sql.mjs`. What to do for each connection, report, licence and doctor’s case is written at the top of `citadel.sql`. `citexamples.js` holds the invented examples people see before they sign in. After changing any script, run `node scripts/stamp.mjs`.
 - `licence.js` and `supabase/licences.sql`: professionals send a copy of their licence. Files go to a private Supabase folder, never to this repository. Run the SQL once in Supabase and the page opens by itself.
-- `supabase/functions/checkout/`: one Stripe payment for a whole cart. It needs `STRIPE_SECRET_KEY` saved in Supabase, never here. Then put its address in `CRTI_CHECKOUT` in `pay.js`.
+- `supabase/functions/crti/`: the server side, one function. Shop checkout for every product, AI matching, and paying for a connection. Paste `index.ts` into Supabase as a function named `crti` with Verify JWT off, then set its secrets, which are listed at the top of `main.js`. After a change, run `node scripts/function-one.mjs`.
 - `ravens.js`: the raven globe, shared by the site and the Citadel Raven app.
 - `twin.js`, `twinplan.js`: the 3D tank and habitat. Hardware figures are estimates, and fish photos stay on the visitor's device.
 

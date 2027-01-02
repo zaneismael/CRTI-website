@@ -24,6 +24,7 @@ window.CRTI_PAY = {
   scope: '',     // CRTI RavenScope, CAD 2,540, one time
   labkit: ''     // CRTI Culture Kit, CAD 4,090, one time
 };
-/* One checkout for the whole cart. After supabase/functions/checkout is deployed, put its address here, such as
-   https://YOUR-PROJECT.supabase.co/functions/v1/checkout. While it is empty, the cart uses the single links above. */
+/* One checkout for the whole cart, every product included. It opens by itself once supabase/functions/crti is deployed and STRIPE_SECRET_KEY is set in Supabase.
+   No product has to be made in Stripe: names and prices come from supabase/functions/crti/cart.js. Until then, the cart uses the single links above. */
 window.CRTI_CHECKOUT = '';
+window.addEventListener?.('load', () => { const u = window.AUTH?.config?.url; if (u) fetch(u + '/functions/v1/crti').then(r => r.ok && r.json()).then(j => { if (j && j.cart) { window.CRTI_CHECKOUT = u + '/functions/v1/crti'; dispatchEvent(new Event('crti-checkout')); } }).catch(() => {}); });

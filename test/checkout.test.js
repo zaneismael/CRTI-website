@@ -1,5 +1,5 @@
 // The checkout must charge what the shop shows, and never sell anything that is still being tested.
-import test from 'node:test'; import assert from 'node:assert/strict'; import fs from 'node:fs'; import vm from 'node:vm'; import { PRICES, build } from '../supabase/functions/checkout/cart.js';
+import test from 'node:test'; import assert from 'node:assert/strict'; import fs from 'node:fs'; import vm from 'node:vm'; import { PRICES, build } from '../supabase/functions/crti/cart.js';
 const b = { document: { createElement: () => ({}), head: { append() {} }, getElementById: () => null, addEventListener() {} }, localStorage: { getItem: () => null }, addEventListener() {} }; b.window = b; vm.createContext(b);
 for (const f of ['pay.js', 'citadel-app/core.js', 'store.js']) vm.runInContext(fs.readFileSync(new URL('../' + f, import.meta.url), 'utf8'), b);
 const P = b.STORE.P, sold = i => P[i].p && !P[i].pre && !P[i].quote && !P[i].soon && !P[i].gone;

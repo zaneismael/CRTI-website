@@ -79,3 +79,7 @@ html body header.clear{background:none!important}html body header{transition:bac
 
 .wbx{--ember:#ff8a4a;padding-top:8px}.wb{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-bottom:30px}.pro .wb button{display:grid;gap:3px;text-align:start;align-content:start;padding:18px 20px;border-radius:8px;font-weight:400}.wb b{font-size:20px;font-weight:600}.wb span{font-size:16px;color:#bbb7ac}.pro .wb [aria-pressed=true]{background:#ff8a4a;border-color:#ff8a4a;color:#1c0a02}.wb [aria-pressed=true] span{color:#3c1a08}.wbp[hidden]{display:none!important}.wbx .fire{background:#ff8a4a;border-color:#ff8a4a;color:#1c0a02;font-weight:600}.wbx .fire:disabled{opacity:.45}@media(max-width:760px){.wb{grid-template-columns:minmax(0,1fr);gap:8px}.pro .wb button{padding:13px 16px}.wb span{font-size:15px}}
 #demos .dm-g{grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr))}#demos .dm-g>*{grid-column:auto;min-width:0}
+/* the menu has to clear the logo and the account button at every width */
+header a.b{flex:none}header a.b img{flex:none}#top>a,#top>div>button{white-space:nowrap}
+@media(min-width:1000px) and (max-width:1499px){#top{gap:0}#top>a,#top>div>button{font-size:14.5px;padding-inline:8px;gap:6px}body header .w{gap:12px}}
+@media(min-width:1000px) and (max-width:1219px){#top{display:none!important}header #menu{display:inline-flex}}

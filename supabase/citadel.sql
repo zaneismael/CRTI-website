@@ -1,8 +1,11 @@
 -- The Citadel, the working network. It needs licences.sql first. To set up everything in one go, run setup.sql instead.
 -- Anyone signed in can look through every niche. A profile is needed only to post or connect. A post can be anonymous.
--- Joining is free. Connecting with someone is not: a connection opens only after the other person says yes AND you open it below.
+-- Joining is free. Connecting with someone is not: a connection opens after the other person says yes and the payment clears.
+-- The price is set here when someone asks. A person you chose yourself: 5 dollars, or 10 for a checked professional (citadel_price).
+-- A match the AI found: 20 to 50 dollars, by its confidence (supabase/functions/crti/match.js). Paying then opens the connection by itself.
 -- YOUR PART, in Table Editor:
---   citadel_links   when status is 'accepted', write a price and a Stripe payment link (pay_url). Once it is paid, change status to 'open'. They can then write to each other.
+--   citadel_links   nothing, once Stripe is connected. Until then you can write a Stripe payment link (pay_url), and change status to 'open' once it is paid.
+--   citadel_payments every payment that came in. 'refund' means it could not open a connection and the money was sent back.
 --   citadel_reports read these often. To take something down, set hidden to true on that row in citadel_records or citadel_members.
 --   citadel_records a doctor's case arrives with waiting = true, and nobody else can see it. Read it. If nothing in it could point to a patient, set waiting to false.
 --   licences        change status to 'checked' after you look the person up on the public register. Their mark then shows by itself.
@@ -54,6 +57,33 @@ alter table public.citadel_links add column if not exists secret boolean not nul
 drop index if exists public.citadel_links_once;
 create unique index citadel_links_once on public.citadel_links (least(asker, asked), greatest(asker, asked)) where status in ('asked','accepted','open') and not secret;
 create unique index if not exists citadel_links_secret on public.citadel_links (asker, record) where status in ('asked','accepted','open') and secret;
+-- how people can reach you, shown only to someone you are connected with
+alter table public.citadel_members add column if not exists contact text not null default '';
+alter table public.citadel_members drop constraint if exists citadel_members_contact;
+alter table public.citadel_members add constraint citadel_members_contact check (char_length(contact) <= 120);
+-- what the AI found for one record. Only the server writes here
+create table if not exists public.citadel_matches (
+  source uuid not null references public.citadel_records (id) on delete cascade,
+  record uuid not null references public.citadel_records (id) on delete cascade,
+  uid uuid not null references public.citadel_members (uid) on delete cascade,
+  sure int not null check (sure between 0 and 100),
+  price numeric(8,2) not null check (price between 5 and 50),
+  why text not null default '',
+  created_at timestamptz not null default now(),
+  primary key (source, record)
+);
+create table if not exists public.citadel_runs (
+  id bigint generated always as identity primary key,
+  uid uuid not null references auth.users (id) on delete cascade,
+  created_at timestamptz not null default now()
+);
+create table if not exists public.citadel_payments (
+  session text primary key,
+  link uuid references public.citadel_links (id) on delete set null,
+  cents int not null,
+  result text not null check (result in ('open','refund')),
+  created_at timestamptz not null default now()
+);
 create table if not exists public.citadel_messages (
   id bigint generated always as identity primary key,
   link uuid not null references public.citadel_links (id) on delete cascade,
@@ -116,17 +146,22 @@ create trigger citadel_limit before insert on public.citadel_reports for each ro
 
 -- what members can read. Account numbers, emails and licence papers are never in these lists
 drop view if exists public.citadel_people, public.citadel_board, public.citadel_mine;
+-- what it costs to connect with someone you chose yourself
+create or replace function public.citadel_price(who uuid) returns numeric language sql stable security definer set search_path = '' as
+$$ select case when exists (select 1 from public.licences l where l.uid = who and l.status = 'checked' and (l.expires is null or l.expires >= current_date)) then 10 else 5 end::numeric $$;
 create or replace view public.citadel_people with (security_barrier = true) as
   select m.id, m.name, m.niche, m.place, m.about, m.created_at, m.uid = (select auth.uid()) as me,
-    (select l.kind from public.licences l where l.uid = m.uid and l.status = 'checked' and (l.expires is null or l.expires >= current_date) order by l.created_at desc limit 1) as licence
+    (select l.kind from public.licences l where l.uid = m.uid and l.status = 'checked' and (l.expires is null or l.expires >= current_date) order by l.created_at desc limit 1) as licence,
+    case when exists (select 1 from public.licences l where l.uid = m.uid and l.status = 'checked' and (l.expires is null or l.expires >= current_date)) then 10 else 5 end as price
   from public.citadel_members m where (select public.citadel_reader()) and not m.hidden and (m.listed or m.uid = (select auth.uid()));
 create or replace view public.citadel_board with (security_barrier = true) as
   select r.id, r.niche, r.kind, r.title, r.body, r.created_at, r.uid = (select auth.uid()) as mine, r.anon, r.waiting, case when not r.anon then m.id end as member, case when not r.anon then m.name end as name, case when not r.anon then m.place end as place,
-    (select l.kind from public.licences l where l.uid = m.uid and l.status = 'checked' and (l.expires is null or l.expires >= current_date) order by l.created_at desc limit 1) as licence
+    (select l.kind from public.licences l where l.uid = m.uid and l.status = 'checked' and (l.expires is null or l.expires >= current_date) order by l.created_at desc limit 1) as licence,
+    case when exists (select 1 from public.licences l where l.uid = m.uid and l.status = 'checked' and (l.expires is null or l.expires >= current_date)) then 10 else 5 end as price
   from public.citadel_records r join public.citadel_members m on m.uid = r.uid where (select public.citadel_reader()) and not r.hidden and not m.hidden and (not r.waiting or r.uid = (select auth.uid()));
 create or replace view public.citadel_mine with (security_barrier = true) as
   select x.id, x.status, x.note, x.price, x.created_at, x.asker = (select auth.uid()) as i_asked, case when x.asker = (select auth.uid()) then x.pay_url end as pay_url,
-    case when x.hide then null else o.id end as member, case when x.hide then null else o.name end as name, o.niche, case when x.hide then null else o.place end as place, r.title as about
+    case when x.hide then null else o.id end as member, case when x.hide then null else o.name end as name, o.niche, case when x.hide then null else o.place end as place, r.title as about, case when x.status = 'open' then o.contact end as contact
   from (select l.*, l.asker = (select auth.uid()) and l.status <> 'open' and l.secret as hide from public.citadel_links l) x join public.citadel_members o on o.uid = case when x.asker = (select auth.uid()) then x.asked else x.asker end left join public.citadel_records r on r.id = x.record
   where (select auth.uid()) in (x.asker, x.asked);
 create or replace view public.citadel_talk with (security_barrier = true) as
@@ -134,7 +169,7 @@ create or replace view public.citadel_talk with (security_barrier = true) as
 
 -- asking to connect, and answering
 create or replace function public.citadel_ask(member uuid, note text, record uuid default null) returns uuid language plpgsql security definer set search_path = '' as $$
-declare me uuid := auth.uid(); other uuid; made uuid;
+declare me uuid := auth.uid(); other uuid; made uuid; cost numeric;
 begin
   if me is null or not public.citadel_in() then raise exception 'join first'; end if;
   -- someone who posted without a name is found through the post, and stays unnamed until the connection opens
@@ -143,13 +178,42 @@ begin
   if other is null or other = me then raise exception 'not found'; end if;
   if (select count(*) from public.citadel_links x where x.asker = me and x.created_at > now() - interval '1 day') >= 10 then raise exception 'limit'; end if;
   if exists (select 1 from public.citadel_links x where x.asker = me and x.status in ('declined','closed') and x.secret = (member is null) and case when member is null then x.record = citadel_ask.record else x.asked = other end and x.created_at > now() - interval '30 days') then raise exception 'declined'; end if;
-  insert into public.citadel_links (secret, asker, asked, record, note) values (member is null, me, other, (select r.id from public.citadel_records r where r.id = citadel_ask.record and r.uid = other and not r.hidden and not r.waiting), citadel_ask.note) returning id into made;
+  -- the price shown before asking is the price kept: the AI's for a match it found in the last 30 days, or the price for choosing a person yourself
+  select x.price into cost from public.citadel_matches x where x.uid = me and x.record = citadel_ask.record and x.created_at > now() - interval '30 days' order by x.created_at desc limit 1;
+  insert into public.citadel_links (price, secret, asker, asked, record, note) values (coalesce(cost, public.citadel_price(other)), member is null, me, other, (select r.id from public.citadel_records r where r.id = citadel_ask.record and r.uid = other and not r.hidden and not r.waiting), citadel_ask.note) returning id into made;
   return made;
 end $$;
 create or replace function public.citadel_answer(link uuid, yes boolean) returns void language plpgsql security definer set search_path = '' as $$
 begin
   update public.citadel_links x set status = case when yes then 'accepted' else 'declined' end where x.id = link and x.asked = auth.uid() and x.status = 'asked';
   if not found then raise exception 'not found'; end if;
+end $$;
+-- ---- the next three are for the server only (supabase/functions/crti) ----
+-- one of this person's records, and others to compare it with. Never who wrote them. Five searches a day, because each one costs money
+create or replace function public.citadel_pool(who uuid, rec uuid) returns jsonb language plpgsql security definer set search_path = '' as $$
+declare m public.citadel_records; begin
+  perform pg_advisory_xact_lock(hashtextextended(who::text, 7));
+  select r.* into m from public.citadel_records r join public.citadel_members p on p.uid = r.uid where r.id = rec and r.uid = who and not r.hidden and not r.waiting and not p.hidden; if not found then return jsonb_build_object('why', 'none'); end if;
+  if (select count(*) from public.citadel_runs x where x.uid = who and x.created_at > now() - interval '1 day') >= 5 then return jsonb_build_object('why', 'limit'); end if;
+  insert into public.citadel_runs (uid) values (who);
+  return jsonb_build_object('mine', jsonb_build_object('niche', m.niche, 'kind', m.kind, 'title', m.title, 'body', left(m.body, 2000)), 'others', coalesce((select jsonb_agg(to_jsonb(q)) from (
+    select r.id, r.niche, r.kind, r.title, left(r.body, 700) as body, (select l.kind from public.licences l where l.uid = r.uid and l.status = 'checked' and (l.expires is null or l.expires >= current_date) limit 1) as licence
+    from public.citadel_records r join public.citadel_members p on p.uid = r.uid where r.uid <> who and not r.hidden and not r.waiting and not p.hidden
+    order by (r.niche = m.niche) desc, ts_rank(to_tsvector('simple', r.title || ' ' || r.body), (select coalesce(string_agg(quote_literal(w), ' | '), '''-''')::tsquery from (select distinct lexeme as w from unnest(to_tsvector('simple', m.title || ' ' || m.body)) limit 200) z)) desc, r.created_at desc limit 60) q), '[]'::jsonb));
+end $$;
+create or replace function public.citadel_found(who uuid, rec uuid, hits jsonb) returns void language plpgsql security definer set search_path = '' as $$
+begin
+  delete from public.citadel_matches x where x.source = rec and x.uid = who;
+  insert into public.citadel_matches (source, record, uid, sure, price, why) select rec, (f->>'record')::uuid, who, (f->>'sure')::int, (f->>'price')::numeric, left(coalesce(f->>'why', ''), 220) from jsonb_array_elements(hits) f
+    where exists (select 1 from public.citadel_records a where a.id = rec and a.uid = who) and exists (select 1 from public.citadel_records b where b.id = (f->>'record')::uuid and b.uid <> who);
+end $$;
+-- a payment opens its connection once, and only for the exact price. Anything else is sent back
+create or replace function public.citadel_paid(session text, link uuid, cents int) returns text language plpgsql security definer set search_path = '' as $$
+declare was text; done text; begin
+  select p.result into was from public.citadel_payments p where p.session = citadel_paid.session; if found then return was; end if;
+  update public.citadel_links x set status = 'open' where x.id = citadel_paid.link and x.status = 'accepted' and round(x.price * 100) = citadel_paid.cents; done := case when found then 'open' else 'refund' end;
+  insert into public.citadel_payments (session, link, cents, result) values (citadel_paid.session, (select l.id from public.citadel_links l where l.id = citadel_paid.link), citadel_paid.cents, done);
+  return done;
 end $$;
 -- either person can end it at any time
 create or replace function public.citadel_close(link uuid) returns void language plpgsql security definer set search_path = '' as $$
@@ -164,13 +228,19 @@ alter table public.citadel_records enable row level security;
 alter table public.citadel_links enable row level security;
 alter table public.citadel_messages enable row level security;
 alter table public.citadel_reports enable row level security;
-revoke all on public.citadel_members, public.citadel_records, public.citadel_links, public.citadel_messages, public.citadel_reports, public.citadel_people, public.citadel_board, public.citadel_mine, public.citadel_talk from anon, authenticated;
+alter table public.citadel_matches enable row level security;
+alter table public.citadel_runs enable row level security;
+alter table public.citadel_payments enable row level security;
+revoke all on public.citadel_matches, public.citadel_runs, public.citadel_payments, public.citadel_members, public.citadel_records, public.citadel_links, public.citadel_messages, public.citadel_reports, public.citadel_people, public.citadel_board, public.citadel_mine, public.citadel_talk from anon, authenticated;
 grant select on public.citadel_people, public.citadel_board, public.citadel_mine, public.citadel_talk to authenticated;
-grant select (uid, id, name, niche, place, about, listed), insert (name, niche, place, about, listed), update (name, niche, place, about, listed), delete on public.citadel_members to authenticated;
+grant select (source, record, sure, price, why, created_at) on public.citadel_matches to authenticated;
+grant select (uid, id, name, niche, place, about, listed, contact), insert (name, niche, place, about, listed, contact), update (name, niche, place, about, listed, contact), delete on public.citadel_members to authenticated;
 grant select (id, uid), insert (niche, kind, title, body, anon, deid, consent), delete on public.citadel_records to authenticated;
 grant insert (link, body) on public.citadel_messages to authenticated;
 grant insert (what, target, why) on public.citadel_reports to authenticated;
-revoke execute on function public.citadel_in(), public.citadel_reader(), public.citadel_licence(text), public.citadel_open(uuid), public.citadel_limit(), public.citadel_clean(), public.citadel_ask(uuid, text, uuid), public.citadel_answer(uuid, boolean), public.citadel_close(uuid) from public, anon, authenticated;
+revoke execute on function public.citadel_in(), public.citadel_reader(), public.citadel_licence(text), public.citadel_open(uuid), public.citadel_limit(), public.citadel_clean(), public.citadel_ask(uuid, text, uuid), public.citadel_answer(uuid, boolean), public.citadel_close(uuid), public.citadel_price(uuid), public.citadel_pool(uuid, uuid), public.citadel_found(uuid, uuid, jsonb), public.citadel_paid(text, uuid, int) from public, anon, authenticated;
+grant execute on function public.citadel_pool(uuid, uuid), public.citadel_found(uuid, uuid, jsonb), public.citadel_paid(text, uuid, int) to service_role;
+grant select on public.citadel_links to service_role;
 grant execute on function public.citadel_in(), public.citadel_reader(), public.citadel_licence(text), public.citadel_open(uuid), public.citadel_ask(uuid, text, uuid), public.citadel_answer(uuid, boolean), public.citadel_close(uuid) to authenticated;
 drop policy if exists "member: see own" on public.citadel_members;
 drop policy if exists "member: join" on public.citadel_members;
@@ -191,3 +261,5 @@ drop policy if exists "message: write" on public.citadel_messages;
 create policy "message: write" on public.citadel_messages for insert to authenticated with check (uid = (select auth.uid()) and public.citadel_in() and public.citadel_open(link));
 drop policy if exists "report: send" on public.citadel_reports;
 create policy "report: send" on public.citadel_reports for insert to authenticated with check (uid = (select auth.uid()) and public.citadel_in());
+drop policy if exists "match: see own" on public.citadel_matches;
+create policy "match: see own" on public.citadel_matches for select to authenticated using (uid = (select auth.uid()));
