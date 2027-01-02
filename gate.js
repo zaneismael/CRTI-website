@@ -12,17 +12,19 @@ const CITY = { 'Lisbon': [-9.1, 38.7], 'Toronto': [-79.4, 43.7], 'Osaka': [135.5
 const TO = [['individual', 'remora', 'REMORA'], ['individual', 'draco', 'DRACO'], ['individual', 'divers', 'REMORA DiveBot'], ['individual', 'companions', 'the horse, bird and pet concepts'], ['business', 'colossus', 'REMORA Colossus'], ['vet', 'vets', 'RavenWard'], ['pro', 'spora', 'the Culture Kit'], ['lawyer', 'hammurabi', 'HAMMURABI OS'], ['doctor', 'doctors', 'RavenWard for doctors'], ['student', 'spora', 'the Culture Kit'], ['business', 'shop', 'the kits in the Shop'], ['pro', 'divers', 'REMORA DiveBot']];
 /* the page someone is on already says who they probably are */
 const PAGE = { remora: 0, fishkeepers: 0, tank: 0, marine: 6, draco: 1, marsh: 1, herp: 1, divers: 2, dives: 2, navy: 11, defence: 11, companions: 3, colossus: 4, desktop: 4, vets: 5, wardmatch: 5, spora: 6, lab: 6, universities: 6, hammurabi: 7, doctors: 8 }, KINDS = { vet: 5, doctor: 8, student: 9, business: 10, lawyer: 7, pro: 11 };
+/* who you are, and the example each one opens */
+const AM = [['An individual', 0], ['A vet', 5], ['A doctor', 8], ['A student', 9], ['Another professional', 11], ['A business', 10]], LIFE = [['Fish', 0], ['Reptiles', 1], ['Diving', 2], ['Horses and pets', 3]], KN = { individual: 'An individual', business: 'A business', vet: 'A vet', doctor: 'A doctor', student: 'A student' }, am = i => KN[TO[i][0]] || 'Another professional';
 let D = null, R = null, me = -1, run = 0, hot = -1, info = 0, tm = [];
 const $ = q => D.querySelector(q), ST = () => window.JOINNET.ST, later = (f, ms) => tm.push(setTimeout(f, ms)), stopAll = () => { tm.forEach(clearTimeout); tm = []; };
 const you = () => ({ id: 'you', lon: Math.max(-170, Math.min(175, -new Date().getTimezoneOffset() / 4)), lat: 40, tone: 'gold', name: 'You', label: true });
 const pts = k => [you(), ...ST()[me].m.map((m, i) => { const c = CITY[m[1]] || [20 + i * 30, 10]; return { id: 'm' + i, lon: c[0], lat: c[1], tone: 'aqua', name: m[0], sub: m[1], label: i < k }; })];
-const chips = () => `<div class="gt-c" role="group" aria-label="Who you are">${ST().map((x, i) => `<button type="button" data-gt="me:${i}" aria-pressed="${i === me}">${x.b}</button>`).join('')}</div>`;
+const chips = () => `<div class="gt-c" role="group" aria-label="Who you are"><a class="gt-look" href="#network" data-gt="look">I just want to look</a>${AM.map(x => `<button type="button" data-gt="me:${x[1]}">${x[0]}</button>`).join('')}</div>`;
 const joinBtn = '<button type="button" class="go" data-gt="join">Join The Citadel</button>';
 function panel() {
   if (info) return `<h2 id="gt-h">This is the Citadel Raven</h2><p>It is one app and one network. The app reads your instruments. The ravens carry only what you choose to share, and bring back what other members already learned.</p><p>REMORA, DRACO, DiveBot, RavenWard and the rest all report here, so what one of them learns can help the others.</p><div class="gt-r">${joinBtn}<button type="button" data-gt="back">Choose who you are</button></div>`;
-  if (me < 0) return `<p class="gb-s"><i aria-hidden="true"></i><b>Something is coming.</b><span>The Citadel opens soon</span></p><h2 id="gt-h">Every raven flies back to The Citadel</h2><p>Tell us who you are, and watch the ravens find the people who can help.</p>${chips()}<div class="gt-r">${joinBtn}</div>`;
+  if (me < 0) return `<p class="gb-s"><i aria-hidden="true"></i><b>Now open.</b><span>Looking around needs no account</span></p><h2 id="gt-h">Every raven flies back to The Citadel</h2><p>Look around, or say who you are and watch the ravens find the people who can help.</p>${chips()}<div class="gt-r">${joinBtn}</div>`;
   const x = ST()[me];
-  return `<button type="button" class="gt-b" data-gt="back">${x.b} <u>Change</u></button><h2 id="gt-h">${['A raven takes your record in', 'The Citadel looks for your match', 'Three people can help', 'The answer comes home'][run]}</h2><p class="gt-q">“${x.add}”</p><div class="gt-l">${x.m.map((m, i) => `<button type="button" data-gt="m:${i}" class="${run > 1 && hot >= i || run === 3 ? 'on' : ''}" ${run > 1 && hot >= i || run === 3 ? '' : 'disabled'}><strong>${m[2]}%</strong><span><b>${m[0]}</b>${m[1]}. Confidence ${CITCORE.confidence(...CITCORE.BEHIND[i]).word}</span></button>`).join('')}</div><p class="gt-a ${run === 3 ? 'on' : ''}">${run === 3 ? x.r : ''}</p><div class="gt-r">${joinBtn}<a class="btn" href="#${TO[me][1]}">See ${TO[me][2]}</a></div>`;
+  return `<button type="button" class="gt-b" data-gt="back">${am(me)} <u>Change</u></button>${TO[me][0] === 'individual' ? `<div class="gt-c" role="group" aria-label="Example">${LIFE.map(l => `<button type="button" data-gt="me:${l[1]}" aria-pressed="${l[1] === me}">${l[0]}</button>`).join('')}</div>` : ''}<h2 id="gt-h">${['A raven takes your record in', 'The Citadel looks for your match', 'Three people can help', 'The answer comes home'][run]}</h2><p class="gt-q">“${x.add}”</p><div class="gt-l">${x.m.map((m, i) => `<button type="button" data-gt="m:${i}" class="${run > 1 && hot >= i || run === 3 ? 'on' : ''}" ${run > 1 && hot >= i || run === 3 ? '' : 'disabled'}><strong>${m[2]}%</strong><span><b>${m[0]}</b>${m[1]}</span></button>`).join('')}</div><p class="gt-a ${run === 3 ? 'on' : ''}">${run === 3 ? x.r : ''}</p><div class="gt-r">${joinBtn}<a class="btn" href="#${TO[me][1]}">See ${TO[me][2]}</a></div>`;
 }
 const draw = f => { $('.gt-p').innerHTML = panel() + '<p class="gt-n">People, places and matches are examples. These matches are invented to show the idea.</p>'; if (f) $(f)?.focus({ preventScroll: true }); };
 function pick(i) {
@@ -43,18 +45,18 @@ function make() {
   D.addEventListener('click', e => {
     if (e.target.closest('a[href^="#"]')) return D.close();
     const b = e.target.closest('[data-gt]'); if (!b) return; const [k, v] = b.dataset.gt.split(':');
-    if (k === 'x') D.close(); if (k === 'back') { reset(); $('.gt-c button').focus({ preventScroll: true }); } if (k === 'me') pick(+v); if (k === 'join') form();
+    if (k === 'x') D.close(); if (k === 'back') { reset(); $('.gt-c a').focus({ preventScroll: true }); } if (k === 'me') pick(+v); if (k === 'join') form();
     if (k === 'm') { stopAll(); run = 3; R.set(pts(3), 'm' + v); R.add('m' + v); draw(`[data-gt="m:${v}"]`); const m = ST()[me].m[v]; $('.gt-a').innerHTML = `<b>Why you matched:</b> ${m[4].join('. ')}.`; }
   });
 }
 function open(i = -1) {
   if (!D) make(); if (D.open) return; D.showModal(); document.documentElement.classList.add('gt-on');
   if (!R) { R = window.CITNET.mount($('.gt-g'), { shift: (w, h) => w > 860 ? -.17 : 0 }); R.mark.addEventListener('click', () => { stopAll(); me = -1; info = 1; R.clear(); R.set([], null); pulse(); R.idle(true); draw('[data-gt=join]'); }); }
-  i < 0 ? (reset(), $('.gt-c button').focus({ preventScroll: true })) : pick(i);
+  i < 0 ? (reset(), $('.gt-c a').focus({ preventScroll: true })) : pick(i);
 }
 /* from the globe to the form, already filled in with who they said they are */
 function form() {
-  if (me >= 0) { window.PLUS.JOIN.set(TO[me][0]); window.JOINNET.pickAt(me); } D.close();
+  if (me >= 0) { window.PLUS.JOIN.set(TO[me][0]); window.JOINNET.pickAt(me, TO[me][0]); } D.close();
   if (location.hash === '#join') dispatchEvent(new Event('hashchange')); else location.hash = 'join';
   setTimeout(() => document.querySelector('.jn')?.scrollIntoView({ block: 'start' }), 60);
 }
@@ -76,7 +78,7 @@ dialog.gt[open]{display:block;animation:gt-in .35s ease-out}dialog.gt::backdrop{
 .gt-g.cn{position:absolute;inset:0;height:100%}.gt[open] .gt-g{animation:gt-pop 1.1s cubic-bezier(.16,1,.3,1)}.gt[open] .gt-p{animation:gt-up .7s .15s cubic-bezier(.16,1,.3,1) backwards}.gt .cn-r{right:auto;left:22px}
 @keyframes gt-rise{from{transform:translateY(60px);opacity:0}}@keyframes gt-in{from{opacity:0}}@keyframes gt-pop{from{transform:scale(1.12);opacity:0}}@keyframes gt-up{from{transform:translateX(46px);opacity:0}}
 .gt-p{position:absolute;z-index:4;inset-inline-end:clamp(16px,3.4vw,56px);top:50%;translate:0 -50%;width:min(470px,40vw);max-height:calc(100dvh - 150px);overflow:auto;scrollbar-width:thin;scrollbar-color:#8a6a3a #0000;padding:30px;border-radius:26px;background:linear-gradient(160deg,#16262fb8,#080e14d9);-webkit-backdrop-filter:blur(22px) saturate(1.35);backdrop-filter:blur(22px) saturate(1.35);border:1px solid #e2b76952;box-shadow:0 34px 90px #000b,inset 0 1px 0 #ffffff29,0 0 70px #2fa9b41f;display:flex;flex-direction:column;align-items:stretch;gap:18px}.gt-p>*{flex:none}.gt h2{font-size:clamp(27px,2.5vw,38px);line-height:1.08;margin:0}.gt p{margin:0;color:#c9c5ba;max-width:46ch}
-.gt-c{display:flex;flex-wrap:wrap;gap:8px}.gt button,.pro .gt button{color:#f0eadc}.gt-c button,.pro .gt-c button{border:1px solid #454a50;border-radius:99px;min-height:44px;padding:8px 16px;background:#ffffff0f;font-weight:500;transition:background .2s,border-color .2s,transform .2s}.gt-c button:hover,.pro .gt-c button:hover{border-color:#e2b769;background:#e2b76926;transform:translateY(-1px)}
+.gt-c{display:flex;flex-wrap:wrap;gap:8px}.gt button,.pro .gt button{color:#f0eadc}.gt-c .gt-look{display:inline-flex;align-items:center;border-radius:99px;min-height:44px;padding:8px 18px;background:#f0eadc;color:#14100a!important;text-decoration:none;font-weight:600}.gt-c [aria-pressed=true],.pro .gt-c [aria-pressed=true]{border-color:#e2b769!important;background:#e2b76933!important}.gt-c button,.pro .gt-c button{border:1px solid #454a50;border-radius:99px;min-height:44px;padding:8px 16px;background:#ffffff0f;font-weight:500;transition:background .2s,border-color .2s,transform .2s}.gt-c button:hover,.pro .gt-c button:hover{border-color:#e2b769;background:#e2b76926;transform:translateY(-1px)}
 .gt-r{display:flex;flex-wrap:wrap;gap:10px}.pro .gt .go,.gt .go{background:linear-gradient(180deg,#f0cd88,#c99a4c);border-color:#f0cd88;color:#17120a;box-shadow:0 6px 26px #e2b76940}.gt .btn{color:#f0eadc;border-color:#5b5a55}
 .pro .gt .gt-b,.gt .gt-b{border:0;background:none;padding:0;min-height:44px;align-self:flex-start;color:#e2b769;font-weight:500;gap:10px}.gt .gt-q{font-size:19px;color:#f0eadc;border-inline-start:3px solid #e2b769;padding-inline-start:14px}
 .gt-l{display:grid;gap:8px}.gt-l button,.pro .gt-l button{display:grid;grid-template-columns:66px minmax(0,1fr);gap:12px;align-items:center;justify-content:stretch;text-align:start;width:100%;border:1px solid #2c3138;border-radius:14px;background:#ffffff0d;padding:10px 14px;font-weight:400;min-height:62px}.gt-l button:disabled{opacity:.32}.gt-l strong{font-size:23px;font-weight:600;color:#6fe6f0}.gt-l span{color:#bbb7ac;font-size:15px}.gt-l b{display:block;color:#f0eadc;font-weight:600;font-size:16px}.pro .gt-l .on:hover{border-color:#6fe6f0}

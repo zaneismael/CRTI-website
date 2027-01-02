@@ -61,6 +61,10 @@ create unique index if not exists citadel_links_secret on public.citadel_links (
 alter table public.citadel_members add column if not exists contact text not null default '';
 alter table public.citadel_members drop constraint if exists citadel_members_contact;
 alter table public.citadel_members add constraint citadel_members_contact check (char_length(contact) <= 120);
+-- a member can have up to six niches. niche is the first one
+alter table public.citadel_members add column if not exists niches text[] not null default '{}';
+alter table public.citadel_members drop constraint if exists citadel_members_niches;
+alter table public.citadel_members add constraint citadel_members_niches check (cardinality(niches) <= 6 and array_position(niches, null) is null and array_to_string(niches, ',') ~ '^([a-z0-9]{2,12}(,[a-z0-9]{2,12})*)?$');
 -- what the AI found for one record. Only the server writes here
 create table if not exists public.citadel_matches (
   source uuid not null references public.citadel_records (id) on delete cascade,
@@ -152,7 +156,8 @@ $$ select case when exists (select 1 from public.licences l where l.uid = who an
 create or replace view public.citadel_people with (security_barrier = true) as
   select m.id, m.name, m.niche, m.place, m.about, m.created_at, m.uid = (select auth.uid()) as me,
     (select l.kind from public.licences l where l.uid = m.uid and l.status = 'checked' and (l.expires is null or l.expires >= current_date) order by l.created_at desc limit 1) as licence,
-    case when exists (select 1 from public.licences l where l.uid = m.uid and l.status = 'checked' and (l.expires is null or l.expires >= current_date)) then 10 else 5 end as price
+    case when exists (select 1 from public.licences l where l.uid = m.uid and l.status = 'checked' and (l.expires is null or l.expires >= current_date)) then 10 else 5 end as price,
+    case when cardinality(m.niches) > 0 then m.niches else array[m.niche] end as niches
   from public.citadel_members m where (select public.citadel_reader()) and not m.hidden and (m.listed or m.uid = (select auth.uid()));
 create or replace view public.citadel_board with (security_barrier = true) as
   select r.id, r.niche, r.kind, r.title, r.body, r.created_at, r.uid = (select auth.uid()) as mine, r.anon, r.waiting, case when not r.anon then m.id end as member, case when not r.anon then m.name end as name, case when not r.anon then m.place end as place,
@@ -234,7 +239,7 @@ alter table public.citadel_payments enable row level security;
 revoke all on public.citadel_matches, public.citadel_runs, public.citadel_payments, public.citadel_members, public.citadel_records, public.citadel_links, public.citadel_messages, public.citadel_reports, public.citadel_people, public.citadel_board, public.citadel_mine, public.citadel_talk from anon, authenticated;
 grant select on public.citadel_people, public.citadel_board, public.citadel_mine, public.citadel_talk to authenticated;
 grant select (source, record, sure, price, why, created_at) on public.citadel_matches to authenticated;
-grant select (uid, id, name, niche, place, about, listed, contact), insert (name, niche, place, about, listed, contact), update (name, niche, place, about, listed, contact), delete on public.citadel_members to authenticated;
+grant select (uid, id, name, niche, niches, place, about, listed, contact), insert (name, niche, niches, place, about, listed, contact), update (name, niche, niches, place, about, listed, contact), delete on public.citadel_members to authenticated;
 grant select (id, uid), insert (niche, kind, title, body, anon, deid, consent), delete on public.citadel_records to authenticated;
 grant insert (link, body) on public.citadel_messages to authenticated;
 grant insert (what, target, why) on public.citadel_reports to authenticated;
