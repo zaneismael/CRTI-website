@@ -5,7 +5,7 @@ window.CITCORE = (() => {
 const FEE = .15, NOTE = 5;
 /* The Citadel is divided into niches, and each has its own value. These three are assumptions for the demonstration, not market prices:
    a buyer pays RATE for each point once a niche has FULL contributors, less before that, and POOL of it goes back to the contributors. */
-const RATE = 5, FULL = 1000, POOL = .3;
+const RATE = .06, FULL = 1000, POOL = .3;
 const value = (pts, people) => pts * RATE * Math.min(1, Math.max(0, people) / FULL) * POOL;
 /* id, group, name, CRTI device ('' = none), live reading [label, middle, swing, decimals, unit], what to add, the professional AI it could train, who might buy */
 const NICHES = [
@@ -232,23 +232,24 @@ const logs = (s, id) => (s.logs || []).filter(l => !id || l.n === id).length;
 /* one point for a day of live data or a daily record, five for a checked note */
 const points = (s, id) => days(s, id) + logs(s, id) + s.notes.filter(n => !id || n.n === id).length * NOTE;
 const RARE = [['Easy to find', .5], ['Some exists', 1], ['Hard to find', 1.6]], DOCS = [['No notes yet', .4], ['Partly explained', .7], ['Fully explained', 1]];
-const round = x => x < 1000 ? Math.round(x / 10) * 10 : Math.round(x / 50) * 50;
-/* what it would cost a buyer to make the same thing again; a starting point for a price, never a promise */
-const worth = (h, r, rare, docs) => { const b = h * r * RARE[rare][1] * DOCS[docs][1]; return { low: round(b * .5), mid: round(b), high: round(b * 1.5) }; };
-const split = x => { const fee = Math.round(x * FEE); return { fee, you: x - fee }; };
+/* Starting prices for one record. Deals for pictures have been 2 to 4 cents each, and text about a tenth of a cent a word (Reuters, 2024).
+   Nobody publishes a price for home sensor readings, so 2 cents for a whole day of one device is our own cautious starting point. */
+const DAYP = .02, NOTEP = .1, cents = x => Math.round(x * 100) / 100;
+/* n records at p dollars each. A starting point for a price, never a promise */
+const worth = (n, p, rare, docs) => { const b = n * p * RARE[rare][1] * DOCS[docs][1]; return { low: cents(b * .5), mid: cents(b), high: cents(b * 1.5) }; };
+const split = x => { const fee = cents(x * FEE); return { fee, you: cents(x - fee) }; };
 const reading = (n, t) => n.live ? (n.live[1] + n.live[2] * Math.sin(t * .7 + n.live[1])).toFixed(n.live[3]) + n.live[4] : '';
 /* What buyers have paid for the closest kind of record, for each niche. Published figures only, each with its source, read on 31 December 2026.
    [low, high, how many in the example, unit, what the figure is, [source, link]]. "cost" has no public price, so it is worked out from the hours to make the record again. */
+const REU = ['Reuters, April 2024, in Inc.', 'https://www.inc.com/reuters/inside-big-techs-underground-race-to-buy-ai-training-data.html'];
 const PAID = {
-  law: [100, 150, 40, 'hours of a lawyer’s own notes', 'Posted pay for lawyers who write and check AI training work is mostly US$100 to $150 an hour.', ['Glasp, posted rates, November 2026', 'https://glasp.co/posts/ai-data-work-pay-lawyers']],
-  expert: [20, 150, 40, 'hours of expert notes', 'Posted pay for experts who write and check AI training work runs from about US$20 to $150 an hour.', ['AIData.Broker price guide, 2026. It also sells in this market', 'https://aidata.broker/guides/ai-training-data-prices']],
-  image: [.02, 2, 1000, 'labelled pictures', 'Pictures for AI training have sold for about 2 cents to US$2 each.', ['Reuters figures from 2024, collected by Archive London', 'https://archive.london/journal/do-ai-companies-pay-for-training-images/']],
-  animal: [.5, 3, 1000, 'animal records', 'No buyer publishes a price for animal records. One data broker estimates US$0.50 to $3 for a veterinary case, and calls its own confidence low.', ['Rightmark, veterinary data', 'https://rightmark.ai/veterinary-data/']],
-  cost: [20, 60, 40, 'hours to record it again', 'We found no public price for readings like these. This is our own sum: what it would cost someone to record them again, at $20 to $60 an hour.', null]
+  text: [.05, .15, 100, 'notes of about 100 words', 'One data broker put the going rate for text at about a tenth of a US cent a word.', REU],
+  image: [.02, .04, 1000, 'labelled pictures', 'One picture library licensed most of its archive for AI at 2 to 4 US cents a picture.', REU],
+  cost: [.01, .03, 365, 'days of readings from one device', 'Nobody publishes a price for readings like these. Our own cautious starting point is 1 to 3 cents for a whole day of one device.', null]
 };
-const KIND = { law: 'law' };
-for (const [k, l] of [['expert', 'eng med code invest money data cyber insure estate pharm lang sport teach math'], ['image', 'marine dive wild cult design'], ['animal', 'aqua fish store service public coral hatch lab zoo exotic rstore rescue insect amph terr rept vet horse bird pet breed']]) for (const i of l.split(' ')) KIND[i] = k;
-const market = id => { const n = niche(id); if (!n.sell) return null; const k = KIND[id] || 'cost', [lo, hi, qty, unit, say, src] = PAID[k], low = lo * qty, high = hi * qty, mid = Math.round((low + high) / 2); return { kind: k, qty, unit, say, src, low, high, mid, ...split(mid) }; };
+const KIND = {};
+for (const [k, l] of [['text', 'law eng med code invest money data cyber insure estate pharm lang sport teach math vet'], ['image', 'marine dive wild cult design']]) for (const i of l.split(' ')) KIND[i] = k;
+const market = id => { const n = niche(id); if (!n.sell) return null; const k = KIND[id] || 'cost', [lo, hi, qty, unit, say, src] = PAID[k], low = cents(lo * qty), high = cents(hi * qty), mid = cents((low + high) / 2); return { kind: k, qty, unit, say, src, low, high, mid, ...split(mid) }; };
 /* the CRTI product a person contributes through */
 const via = id => { if (id === 'law') return 'HAMMURABI OS'; if (id === 'navy') return 'REMORA DiveBot DEEPWARD'; if (id === 'vet') return 'RavenWard'; const n = niche(id), m = /^(REMORA DiveBot|REMORA or DRACO|DRACO or REMORA|REMORA|DRACO)/.exec(n.kit); if (id === 'horse') return 'EQUIRA'; if (id === 'bird') return 'RAVIARY'; return m ? m[1] : tools(id)[0]?.name || 'your own notes'; };
 /* How far a match can be trusted. Sensor records and hand-entered records are kept apart, and a sensor day counts for more than a typed record.
@@ -257,5 +258,5 @@ const HANDW = .4, HANDCAP = 60;
 const confidence = (live, hand) => { const v = Math.min(live > 0 ? 95 : HANDCAP, Math.round(100 * (1 - Math.exp(-(live + hand * HANDW) / 20)))); return { v, word: v >= 70 ? 'high' : v >= 40 ? 'medium' : 'low', why: `${live} ${live === 1 ? 'day' : 'days'} of sensor data, ${hand} hand-entered ${hand === 1 ? 'record' : 'records'}` }; };
 /* invented record counts behind the three example matches of every niche */
 const BEHIND = [[46, 6], [3, 14], [18, 9]];
-return { confidence, HANDW, HANDCAP, BEHIND, market, via, TOOLS, tools, WHY, ACC, account, DEVICES, devices, logs, FEE, NOTE, RATE, FULL, POOL, value, days, NICHES, niche, points, RARE, DOCS, worth, split, reading };
+return { confidence, HANDW, HANDCAP, BEHIND, market, via, TOOLS, tools, WHY, ACC, account, DEVICES, devices, logs, FEE, NOTE, RATE, FULL, POOL, value, days, NICHES, niche, points, RARE, DOCS, DAYP, NOTEP, worth, split, reading };
 })();

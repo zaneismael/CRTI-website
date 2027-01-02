@@ -22,7 +22,7 @@ const reading = (k, t) => { const [, m, w, d, u] = LIVE[k]; return (m + w * Math
 const LEVEL = [[0, 'Newcomer', 'A free account and a private record of your own'], [25, 'Contributor', 'Matching with people who share your question'], [100, 'Steady contributor', 'Compare your readings with similar homes, with names removed'], [300, 'Keystone', 'Your name on findings you helped with, if you want it, and first try of new sensors']];
 const S = { n: 'fish', kits: 1, weeks: 12, good: 80, notes: 4, people: 500, match: 1, train: 0 };
 let el;
-const num = (x, d = 0) => x.toLocaleString('en-CA', { maximumFractionDigits: d }), cash = x => '$' + num(x, x < 100 ? 2 : 0);
+const num = (x, d = 0) => x.toLocaleString('en-CA', { maximumFractionDigits: d }), cash = x => '$' + x.toLocaleString('en-CA', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 /* the whole sum, in one place */
 function sum(s) {
   const live = s.n === 'know' ? 0 : s.kits * s.weeks * 7 * s.good / 100, mine = live + s.notes * NOTE, all = mine + Math.max(0, s.people - 1) * OTHERS;
@@ -55,7 +55,7 @@ function board() {
   <div class="cq-k"><div class="hi"><b>${num(r.share * 100, 2)}%</b><span>your part of this niche</span></div><div class="hi"><b>${S.train ? cash(r.value) : 'Off'}</b><span>${S.train ? 'approximate value for training professional AI' : 'AI training. You have not said yes'}</span></div><div><b>${num(r.live)}</b><span>usable days of live data</span></div><div><b>${num(S.notes)}</b><span>checked notes and guides</span></div></div>
   <p style="margin:0">${S.match ? `<b>Matching is on.</b> We would look for: ${x[3][0].toLowerCase() + x[3].slice(1)}.` : '<b>Matching is off.</b> No one is shown to you, and you are shown to no one.'}</p>
   <ul class="cq-l">${LEVEL.map((l, i) => `<li class="${i <= lv ? 'on' : ''}"><b>${l[1]}</b><span>${l[2]}</span>${i <= lv ? '<em>Yours</em>' : ''}</li>`).join('')}</ul>${next ? `<p class="s mut" style="margin:0">${num(Math.ceil(next[0] - r.mine))} more points to reach ${next[1]}.</p>` : ''}
-  <details><summary>How this is worked out</summary><p>One point for each usable day of live data, and ${NOTE} for each checked note. You have ${num(r.mine)} points. We assume every other contributor has ${OTHERS}.</p><p>The value is an example, not a market price. We assume a buyer pays $${RATE} a point once a niche has ${num(FULL)} contributors, and less while it is smaller, because a bigger niche teaches a model more. ${POOL * 100}% goes back to its contributors.</p></details>`;
+  <details><summary>How this is worked out</summary><p>One point for each usable day of live data, and ${NOTE} for each checked note. You have ${num(r.mine)} points. We assume every other contributor has ${OTHERS}.</p><p>The value is an example, not a market price. We assume a buyer pays $${RATE.toFixed(2)} a point once a niche has ${num(FULL)} contributors, and less while it is smaller, because a bigger niche teaches a model more. ${POOL * 100}% goes back to its contributors.</p></details>`;
 }
 function draw() {
   const know = S.n === 'know';

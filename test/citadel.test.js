@@ -12,3 +12,14 @@ test('the closest record comes first, and says which words it shares', () => {
 });
 test('it works in Arabic too', () => { const m = N.match(R(1, 'بقع بيضاء على السمكة', 'ظهرت بقع بيضاء بعد إضافة سمكة جديدة'), [R(2, 'بقع بيضاء', 'كانت بقع بيضاء على الزعانف')]); assert.equal(m.length, 1); });
 test('setup.sql is made from the three files', () => assert.equal(readFileSync(new URL('../supabase/setup.sql', import.meta.url), 'utf8'), joined()));
+
+test('a case is stopped when it points to a person, and ordinary notes pass', () => {
+  for (const x of ['Mr. Smith came in', 'Seen on 12/03/2026', 'Patient named Joe', 'Call 289 275 6369', 'Mail a@b.co', 'Lives in Oakville', 'Admitted March 3', 'L6H 1A1', 'OHIP on file']) assert.ok(N.ids(x, true).length, x);
+  for (const x of ['Patient may improve. Pressure was 120/80 and the dose 5 mg.', 'The team was called at night, and the fever settled in 24 hours.']) assert.equal(N.ids(x, true).length, 0, x);
+  assert.equal(N.ids('My supplier is called Blue Reef', false).length, 0);
+});
+test('every niche has an example to look at, and none breaks the rules', () => {
+  const b = {}; b.window = b; vm.createContext(b); for (const f of ['citadel-app/core.js', 'citexamples.js']) vm.runInContext(readFileSync(new URL('../' + f, import.meta.url), 'utf8'), b);
+  for (const n of b.CITCORE.NICHES) if (n.id !== 'navy') assert.ok(b.CITEX.list(n.id).length, n.id);
+  for (const r of b.CITEX.all) assert.equal(N.ids(r.title + ' ' + r.body, true).length, 0, r.id);
+});
