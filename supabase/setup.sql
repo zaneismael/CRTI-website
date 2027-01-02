@@ -73,6 +73,7 @@ create policy "anyone can ask" on public.consultations for insert to anon, authe
 --   citadel_links   nothing, once Stripe is connected. Until then you can write a Stripe payment link (pay_url), and change status to 'open' once it is paid.
 --   citadel_payments every payment that came in. 'refund' means it could not open a connection and the money was sent back.
 --   citadel_records review = 'held' means the AI moderator stopped a post. review_note says why. Set review to 'ok' to let it show.
+--   citadel_sources your own sources for a niche. Add a row: niches {fish,coral}, a title, who wrote it, the link, and one or two plain sentences in say.
 --   citadel_reports read these often. To take something down, set hidden to true on that row in citadel_records or citadel_members.
 --   citadel_records a doctor's case arrives with waiting = true, and nobody else can see it. Read it. If nothing in it could point to a patient, set waiting to false.
 --   licences        change status to 'checked' after you look the person up on the public register. Their mark then shows by itself.
@@ -142,6 +143,28 @@ alter table public.citadel_records drop constraint if exists citadel_records_rev
 alter table public.citadel_records add constraint citadel_records_review check (review in ('new','ok','held'));
 alter table public.citadel_records add column if not exists review_note text not null default '';
 alter table public.citadel_records add column if not exists tries int not null default 0;
+-- where a record came from: typed by a person, or sent by a device. Only the server can write 'device'
+alter table public.citadel_records add column if not exists origin text not null default 'typed';
+alter table public.citadel_records drop constraint if exists citadel_records_origin;
+alter table public.citadel_records add constraint citadel_records_origin check (origin in ('typed','device'));
+-- sources CRTI adds itself, kept apart from the public library (sources.js) and from what members write. Add rows in Table Editor. niches looks like {fish,coral}
+create table if not exists public.citadel_sources (
+  id uuid primary key default gen_random_uuid(),
+  niches text[] not null check (cardinality(niches) between 1 and 20),
+  kind text not null default 'Source' check (char_length(kind) <= 30),
+  title text not null check (char_length(title) between 3 and 300),
+  by text not null default '' check (char_length(by) <= 300),
+  year int check (year between 1600 and 2100),
+  place text not null default '' check (char_length(place) <= 200),
+  url text not null default '' check (url = '' or url ~ '^https://'),
+  lic text not null default '' check (char_length(lic) <= 80),
+  say text not null check (char_length(say) between 10 and 600),
+  hidden boolean not null default false,
+  created_at timestamptz not null default now()
+);
+alter table public.citadel_sources enable row level security;
+drop policy if exists "sources: read" on public.citadel_sources;
+create policy "sources: read" on public.citadel_sources for select to anon, authenticated using (not hidden);
 -- one switch. It turns on by itself the first time the AI moderator answers, and from then on no post shows before it has been read
 create table if not exists public.citadel_rules (id int primary key default 1 check (id = 1), ai boolean not null default false);
 insert into public.citadel_rules (id) values (1) on conflict do nothing;
@@ -248,7 +271,7 @@ create or replace view public.citadel_people with (security_barrier = true) as
 create or replace view public.citadel_board with (security_barrier = true) as
   select r.id, r.niche, r.kind, r.title, r.body, r.created_at, r.uid = (select auth.uid()) as mine, r.anon, r.waiting, case when not r.anon then m.id end as member, case when not r.anon then m.name end as name, case when not r.anon then m.place end as place,
     -- a checked mark shows only on what was posted as that professional, so an ordinary post never gives the writer away
-    x.licence, case when x.licence is null then 'individual' else r.role end as role, case when x.licence is null then 5 else 10 end as price, r.review, case when r.uid = (select auth.uid()) then r.review_note else '' end as review_note
+    x.licence, case when x.licence is null then 'individual' else r.role end as role, case when x.licence is null then 5 else 10 end as price, r.review, case when r.uid = (select auth.uid()) then r.review_note else '' end as review_note, r.origin
   from public.citadel_records r join public.citadel_members m on m.uid = r.uid
   left join lateral (select l.kind as licence from public.licences l where l.uid = r.uid and l.kind = r.role and l.status = 'checked' and (l.expires is null or l.expires >= current_date) limit 1) x on true
   where (select public.citadel_reader()) and not r.hidden and not m.hidden and ((not r.waiting and r.review = 'ok') or r.uid = (select auth.uid()));
@@ -336,7 +359,8 @@ alter table public.citadel_matches enable row level security;
 alter table public.citadel_runs enable row level security;
 alter table public.citadel_payments enable row level security;
 alter table public.citadel_rules enable row level security;
-revoke all on public.citadel_rules, public.citadel_matches, public.citadel_runs, public.citadel_payments, public.citadel_members, public.citadel_records, public.citadel_links, public.citadel_messages, public.citadel_reports, public.citadel_people, public.citadel_board, public.citadel_mine, public.citadel_talk from anon, authenticated;
+revoke all on public.citadel_sources, public.citadel_rules, public.citadel_matches, public.citadel_runs, public.citadel_payments, public.citadel_members, public.citadel_records, public.citadel_links, public.citadel_messages, public.citadel_reports, public.citadel_people, public.citadel_board, public.citadel_mine, public.citadel_talk from anon, authenticated;
+grant select on public.citadel_sources to anon, authenticated;
 grant select on public.citadel_people, public.citadel_board, public.citadel_mine, public.citadel_talk to authenticated;
 grant select (source, record, sure, price, why, created_at) on public.citadel_matches to authenticated;
 grant select (uid, id, name, niche, niches, place, about, listed, contact), insert (name, niche, niches, place, about, listed, contact), update (name, niche, niches, place, about, listed, contact), delete on public.citadel_members to authenticated;
