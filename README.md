@@ -54,3 +54,4 @@ Pushing to this repository does not change the live site.
 - `rfpage.js` is the RavenForge page: a short demonstration, then a handover to the app.
 - `apps/remora/corals3d.js` and `reef3d.js`: the coral app's 3D. Every coral is built in code from how that genus grows, with a lighter build for phones. `apps/remora/img/coral/` holds the list pictures, rendered from the same models.
 - `clipdata.js`, `clip3d.js`, `clipapp.js`: the clip-on tutorial, used by the website and the REMORA app. The words for every piece live only in `clipdata.js`, which the hand guide reads too.
+- `hand-guide.html`: the guide that goes in the REMORA box. Its PDF is `img/REMORA-hand-guide.pdf`: after a change, print the page to PDF again (letter, with backgrounds). Pictures in `img/clip/` are rendered from `clip3d.js`.
