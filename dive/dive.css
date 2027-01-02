@@ -149,3 +149,81 @@
 
 /* step names on a phone: one row to swipe, never on top of each other */
 @container(max-width:760px){.rd ol.wk-l{gap:8px;padding-bottom:6px}.rd .wk-l li{flex:none}.rd .wk-l button{border-color:var(--ln)}}
+
+/* ONE SCREEN: what the goggles show, the wrist computer and the talking, all in view together.
+   data-lay is set in app.js: wide (computer, tablet), tall (phone upright), flat (phone on its side). */
+.rd-cock{position:relative;background:#020a10;scroll-margin-top:-20px}
+.rd[data-mode=intro] .rd-dock,.rd[data-mode=intro] .rd-turn{display:none}
+.rd:not([data-mode=intro]) .rd-cock{display:grid;overflow:hidden}
+.rd .rd-cock .rd-stage{height:auto;min-height:0}.rd[data-mode=intro] .rd-cock .rd-stage{height:min(calc(100svh - 70px),900px);min-height:600px}
+.rd .rd-cock .rd-dock{margin:0;padding:0;width:auto;max-width:none;display:grid;grid-template-columns:minmax(0,1fr);min-height:0;min-width:0;align-items:stretch;gap:12px}
+.rd .rd-cock .rd-sim{display:flex;flex-direction:column;gap:10px;min-height:0;min-width:0;padding:0;border:0;background:none;box-shadow:none;border-radius:0}
+.rd .rd-cock ol.rd-tl{flex:1 1 60px;height:auto;min-height:0}
+.rd .rd-cock .rd-asks{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;flex:none;margin:0 -2px;padding:2px}.rd .rd-cock .rd-asks button{flex:none;white-space:nowrap}
+.rd .rd-cock .rd-seg{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;flex:none}.rd .rd-cock .rd-seg button{padding:8px 4px}
+.rd .rd-turn{display:none}.rd-turn svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;margin-right:8px;flex:none}.rd .rd-turn p{margin:0;font-size:14px;color:var(--dim)}
+/* the wrist computer: a rubber body on a strap, a glass screen, five raised buttons big enough for gloves */
+.rd .rd-cock .rd-ctl{width:auto;justify-self:stretch;opacity:1;border:0;border-radius:34px;padding:16px;display:grid;gap:13px;background:radial-gradient(120% 60% at 30% 0,#4b5861,#1b2329 46%,#0a0e11);box-shadow:inset 0 1px 1px #ffffff5c,inset 0 0 0 1px #ffffff12,inset 0 -10px 20px #000a,0 0 0 1.5px #b88c4f,0 14px 30px #000a}
+.rd .rd-cock .rd-ctl .clip{display:none}
+.rd .rd-cock .rd-pc{min-height:0;border-radius:20px;padding:13px 15px;background:linear-gradient(115deg,#ffffff1c,#fff0 30%),radial-gradient(110% 90% at 50% 0,#0e5163,#03141b 74%);box-shadow:inset 0 0 0 1px #7fe9f640,0 0 0 4px #05080a,0 1px 0 4px #ffffff1f}
+.rd .rd-cock .keys{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin:0}.rd .rd-cock .keys button{grid-area:auto;aspect-ratio:auto;width:100%;height:58px;border-radius:17px;font-size:13px;background:radial-gradient(90% 70% at 50% 15%,#4a575f,#232c32 62%,#171d21);box-shadow:0 4px 0 #050708,0 7px 12px #0009,inset 0 1px 0 #ffffff52}
+.rd .rd-cock .keys .k-up{order:1}.rd .rd-cock .keys .k-down{order:2}.rd .rd-cock .keys .k-select{order:3;background:radial-gradient(90% 70% at 50% 15%,#ffe7bd,#d3a465 62%,#a87a3f);color:#1d1206}.rd .rd-cock .keys .k-back{order:4}.rd .rd-cock .keys .k-dismiss{order:5}
+.rd .rd-cock .keys button:active,.rd .rd-cock .keys .hit{box-shadow:0 1px 0 #050708,inset 0 0 16px var(--c)}
+.rd .rd-cock .keys svg{width:20px;height:20px}
+.rd[data-mode=boat] .rd-cock .rd-ctl,.rd[data-mode=buddy] .rd-cock .rd-ctl{display:none}
+
+/* wide */
+.rd:not([data-mode=intro]) .rd-cock[data-lay=wide]{grid-template-columns:minmax(0,1fr) clamp(320px,29%,400px);height:clamp(580px,calc(100svh - 76px),900px)}
+.rd .rd-cock[data-lay=wide] .rd-dock{padding:16px 20px 14px 16px;grid-template-rows:auto minmax(0,1fr);overflow:auto;scrollbar-width:thin;scrollbar-color:var(--ln) transparent}
+.rd[data-mode=boat] .rd-cock[data-lay=wide] .rd-dock,.rd[data-mode=buddy] .rd-cock[data-lay=wide] .rd-dock{grid-template-rows:minmax(0,1fr)}
+.rd .rd-cock[data-lay=wide] .rd-ctl small{font-size:14px}.rd .rd-cock[data-lay=wide] .rd-talk{min-height:48px}@media(max-height:860px){.rd .rd-cock[data-lay=wide] .rd-ctl small{display:none}}
+.rd .rd-cock[data-lay=wide] ol.rd-tl{min-height:84px}
+
+/* tall: everything inside one phone screen */
+.rd:not([data-mode=intro]) .rd-cock[data-lay=tall]{grid-template-rows:minmax(210px,1fr) auto auto;height:calc(100svh - 76px);min-height:600px;max-height:900px}
+.rd .rd-cock[data-lay=tall] .rd-dock{padding:8px 12px 0;gap:10px}
+.rd .rd-cock[data-lay=tall] .rd-sim{order:1;gap:7px}.rd .rd-cock[data-lay=tall] .rd-ctl{order:2}
+.rd .rd-cock[data-lay=tall] .rd-th,.rd .rd-cock[data-lay=tall] .rd-ctl small{display:none}
+.rd .rd-cock[data-lay=tall] ol.rd-tl{flex:none;height:62px}.rd .rd-cock[data-lay=tall] .rd-tl li{font-size:15px;padding:6px 12px;max-width:100%}.rd .rd-cock[data-lay=tall] .rd-tl b{display:inline;margin-right:7px}
+.rd .rd-cock[data-lay=tall] .rd-ctl{padding:11px;border-radius:26px;gap:10px;grid-template-columns:minmax(0,1fr) 62px}.rd .rd-cock[data-lay=tall] .keys{grid-column:1/-1;gap:7px}.rd .rd-cock[data-lay=tall] .keys button{height:50px}
+.rd .rd-cock[data-lay=tall] .rd-pc{padding:8px 12px;min-height:66px;border-radius:15px;align-content:center}
+.rd .rd-cock[data-lay=tall] .rd-talk{grid-row:1;grid-column:2;height:100%;min-height:0;border-radius:18px;padding:4px;flex-direction:column;gap:2px;font-size:14px}.rd .rd-cock[data-lay=tall] .rd-talk span{font-size:0}.rd .rd-cock[data-lay=tall] .rd-talk span::before{content:"Talk";font-size:14px}
+.rd .rd-cock[data-lay=flat] .rd-talk{grid-row:1;grid-column:2;height:100%;min-height:0;border-radius:18px;padding:4px;flex-direction:column;gap:2px;font-size:14px}.rd .rd-cock[data-lay=flat] .rd-talk span{font-size:0}.rd .rd-cock[data-lay=flat] .rd-talk span::before{content:"Talk";font-size:14px}
+.rd .rd-cock[data-lay=tall] .rd-turn{display:flex;align-items:center;gap:12px;padding:7px 12px 9px}.rd .rd-cock[data-lay=tall] .rd-turn button{flex:none}
+
+/* flat: goggles on the left, computer and answers on the right */
+.rd:not([data-mode=intro]) .rd-cock[data-lay=flat]{grid-template-columns:minmax(0,1fr) min(300px,38%);height:100svh;min-height:320px}
+.rd .rd-cock[data-lay=flat] .rd-dock{padding:10px 12px 10px 8px;gap:8px;grid-template-rows:auto minmax(0,1fr)}
+.rd .rd-cock[data-lay=flat] .rd-th,.rd .rd-cock[data-lay=flat] .rd-ctl small,.rd .rd-cock[data-lay=flat] .rd-ask{display:none}
+.rd .rd-cock[data-lay=flat] .rd-ctl{padding:9px;border-radius:24px;gap:9px;grid-template-columns:minmax(0,1fr) 54px}.rd .rd-cock[data-lay=flat] .keys{grid-column:1/-1}.rd .rd-cock[data-lay=flat] .rd-pc .pm b{font-size:16px}.rd .rd-cock[data-lay=flat] .rd-pc span{font-size:13px}.rd .rd-cock[data-lay=flat] .keys{gap:5px}.rd .rd-cock[data-lay=flat] .keys button{height:46px;border-radius:13px}.rd .rd-cock[data-lay=flat] .keys span{font-size:12px}
+.rd .rd-cock[data-lay=flat] .rd-pc{padding:7px 11px;border-radius:14px}
+.rd .rd-cock[data-lay=flat] .rd-sim{gap:6px}.rd .rd-cock[data-lay=flat] .rd-tl li{font-size:14px;padding:5px 10px;max-width:100%}.rd .rd-cock[data-lay=flat] .rd-tl b{display:inline;margin-right:6px}
+.rd .rd-cock[data-lay=tall] .rd-pc .pt,.rd .rd-cock[data-lay=flat] .rd-pc .pt{border:0;margin-top:3px!important;padding:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.rd .rd-cock[data-lay=tall] .rd-pc .pi,.rd .rd-cock[data-lay=flat] .rd-pc .pi{font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.rd .rd-cock[data-lay=tall] .rd-pc .pn,.rd .rd-cock[data-lay=flat] .rd-pc .pn{display:none}
+/* turned for you, without tilting the phone */
+.rd.rd-fix{container-type:normal}.rd-hold{overflow:hidden}
+.rd .rd-cock.side{position:fixed!important;inset:0 auto auto 0;margin:0;border:0;padding:0;max-width:none;max-height:none;width:100vh!important;width:100dvh!important;height:100vw!important;min-height:0!important;transform-origin:0 0;transform:translateX(100vw) rotate(90deg);z-index:9999;color:var(--ink)}
+.rd .rd-cock.side .rd-sea{touch-action:none}.rd .rd-cock.side .rd-turn{display:block;position:absolute;left:31%;bottom:8px;transform:translateX(-50%);z-index:5}.rd .rd-cock.side .rd-turn p{display:none}
+
+/* the display inside the goggles when the goggles are small: the numbers that matter, larger; the rest is on the wrist below */
+.rd[data-mode=diver] .rd-cock:not([data-lay=wide]) .rd-hud{top:13%;right:8%;width:min(250px,58%);max-height:74%;padding:8px 12px}
+.rd .rd-cock:not([data-lay=wide]) .rd-hud[data-view=screen]{width:min(320px,80%)}
+.rd .rd-cock:not([data-lay=wide]) .rd-hud .rd-hd,.rd .rd-cock:not([data-lay=wide]) .rd-hud .rd-say,.rd .rd-cock:not([data-lay=wide]) .hx-tape,.rd .rd-cock:not([data-lay=wide]) .hx-lad,.rd .rd-cock:not([data-lay=wide]) .hx-r{display:none}
+.rd .rd-cock:not([data-lay=wide]) .rd-view{margin:0;overflow:visible}.rd .rd-cock:not([data-lay=wide]) .rd-hud[data-view=screen] .rd-view{overflow:auto}
+.rd .rd-cock:not([data-lay=wide]) .hx-m{grid-template-columns:auto auto;justify-content:space-between;gap:10px;margin:0}.rd .rd-cock:not([data-lay=wide]) .hx-m b{font-size:31px;font-weight:400}.rd .rd-cock:not([data-lay=wide]) .hx-m em{display:none}
+.rd[data-mode=diver] .rd-cock:not([data-lay=wide]) .rd-top{top:10%;left:9%}.rd[data-mode=diver] .rd-cock:not([data-lay=wide]) .rd-views{display:none}.rd .rd-cock:not([data-lay=wide]) .rd-tag{font-size:12px;padding:3px 8px;max-width:88px;line-height:1.25}
+.rd .rd-cock:not([data-lay=wide]) .rd-off{display:none}
+.rd[data-mode=diver] .rd-cock:not([data-lay=wide]) .rd-eq{left:9%;right:auto;bottom:12%;top:auto;width:104px}.rd .rd-cock:not([data-lay=wide]) .rd-eq img{height:46px!important}.rd .rd-cock:not([data-lay=wide]) .rd-eq figcaption{padding:4px 7px 5px;font-size:13px;min-width:0}.rd .rd-cock:not([data-lay=wide]) .rd-eq b{font-size:13px;line-height:1.2}.rd .rd-cock:not([data-lay=wide]) .rd-eq figcaption span{display:none}
+.rd:not([data-mode=diver]):not([data-mode=intro]) .rd-cock[data-lay=tall]{grid-template-rows:minmax(0,1fr)}.rd:not([data-mode=diver]) .rd-cock[data-lay=tall] .rd-dock{display:none}.rd:not([data-mode=diver]) .rd-cock[data-lay=tall] .rd-turn{display:none}
+.rd:not([data-mode=diver]) .rd-cock[data-lay=tall] .rd-obs{top:auto;bottom:10px;left:10px;right:10px;width:auto;max-height:62%}
+
+html:has(.rd[data-at=cock]) .gt-seal{opacity:0;pointer-events:none;visibility:hidden}
+.rd .rd-cock:not([data-lay=wide]) .rd-dock{position:static}.rd .rd-cock:not([data-lay=wide]) .rd-more{position:absolute;z-index:6;right:12px;bottom:8px;border:0}.rd .rd-cock:not([data-lay=wide]) .rd-more summary{padding:0 14px;border:1px solid var(--ln);border-radius:6px;background:#06222e}.rd .rd-cock:not([data-lay=wide]) .rd-more summary span{display:none}
+.rd .rd-cock:not([data-lay=wide]) .rd-more[open]{inset:auto 0 0;max-height:78%;overflow:auto;padding:12px 14px 18px;background:#04151d;border-top:1px solid #b88c4f;border-radius:18px 18px 0 0}
+.rd .rd-cock[data-lay=flat] .rd-more:not([open]){right:auto;left:31%;transform:translateX(-50%)}.rd .rd-cock.side .rd-more{display:none}
+.rd .rd-cock:not([data-lay=wide]) .rd-sim{position:static}.rd .rd-cock .keys .k-select span,.rd .rd-cock .keys .k-select:hover span{color:#1d1206;font-weight:600}
+.rd .rd-cock:not([data-lay=wide]) .rd-eq{display:block}.rd .rd-cock:not([data-lay=wide]) .rd-eq figcaption{display:block}.rd .rd-cock:not([data-lay=wide]) .rd-eq img{width:100%}
+.rd-cock[data-lay=flat]{scroll-margin-top:-96px}html:has(.rd[data-at=cock] .rd-cock[data-lay=flat]) header{visibility:hidden}
+.rd .rd-cock .rd-sim,.rd .rd-cock .rd-dock{backdrop-filter:none;filter:none;transform:none}.rd .rd-cock[data-lay=wide] .rd-vw{display:none}.rd .rd-cock:not([data-lay=wide]) .rd-hud .rd-ask,.rd .rd-cock:not([data-lay=wide]) .rd-hud[data-at=ask] .rd-body{display:none}
+.rd .rd-cock[data-lay=tall] .rd-more:not([open]){bottom:9px}.rd .rd-cock[data-lay=tall] .rd-turn{padding-right:92px;line-height:1.3}
+.rd .rd-cock:not([data-lay=wide]) .rd-stage:has(.rd-hud[data-view=screen]:not([hidden])) .rd-eq{display:none!important}
+.rd .rd-cock[data-lay=tall] .rd-pc{height:88px}.rd:not([data-mode=intro]) .rd-cock[data-lay=tall]{grid-template-rows:minmax(184px,1fr) auto auto}.rd .rd-cock[data-lay=tall] .rd-turn p{font-size:13px;line-height:1.25}.rd .rd-cock[data-lay=tall] .rd-turn{gap:9px;padding-right:86px}.rd .rd-cock[data-lay=tall] .rd-turn button{padding:6px 11px}.rd .rd-cock[data-lay=tall] .rd-turn svg{margin-right:5px}
