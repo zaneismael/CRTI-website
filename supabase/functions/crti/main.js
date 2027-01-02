@@ -1,12 +1,12 @@
 // The server side of crti.ca: the shop's checkout, AI matching, and paying for a connection.
 // index.ts is this file with cart.js and match.js inside it, ready to paste into Supabase. Made by: node scripts/function-one.mjs
 // Secrets, set in Supabase under Edge Functions, Secrets. Never write one in this repository, which is public:
-//   ANTHROPIC_API_KEY       switches on AI matching
+//   ANTHROPIC_API_KEY       switches on AI matching and the AI moderator, which reads every post before it shows
 //   STRIPE_SECRET_KEY       switches on card payment
 //   STRIPE_WEBHOOK_SECRET   lets a paid connection open by itself
 // "Verify JWT" must be off for this function, because Stripe has no Supabase sign-in. People are checked below instead.
 import { PRICES, build } from './cart.js';
-import { ask, read, signed } from './match.js';
+import { ask, judge, read, signed, verdict } from './match.js';
 export function serve(env, fetch) {
   const SITE = 'https://crti.ca', OK = new Set([SITE, 'https://www.crti.ca']), URL_ = env('SUPABASE_URL'), MODEL = env('CITADEL_MODEL') || 'claude-sonnet-5-6';
   const secret = () => { try { const k = JSON.parse(env('SUPABASE_SECRET_KEYS') || '{}'); if (k.default) return k.default; } catch { /* older projects */ } return env('SUPABASE_SERVICE_ROLE_KEY') || ''; };
@@ -20,7 +20,7 @@ export function serve(env, fetch) {
     const from = req.headers.get('origin') ?? '', head = { 'Access-Control-Allow-Origin': OK.has(from) ? from : SITE, 'Access-Control-Allow-Headers': 'content-type, apikey, authorization', 'Access-Control-Allow-Methods': 'GET, POST, OPTIONS', 'Content-Type': 'application/json', Vary: 'Origin' }, say = (status, body) => new Response(JSON.stringify(body), { status, headers: head });
     if (req.method === 'OPTIONS') return new Response(null, { headers: head });
     const pays = !!env('STRIPE_SECRET_KEY'), opens = pays && !!env('STRIPE_WEBHOOK_SECRET');
-    if (req.method === 'GET') return say(200, { cart: pays, match: !!env('ANTHROPIC_API_KEY'), pay: opens });
+    if (req.method === 'GET') return say(200, { cart: pays, match: !!env('ANTHROPIC_API_KEY'), check: !!env('ANTHROPIC_API_KEY'), pay: opens });
     if (req.method !== 'POST') return say(405, { error: 'Use POST.' });
     try {
       const text = await req.text(); if (text.length > 300000) return say(413, { error: 'Too long.' });
@@ -36,11 +36,17 @@ export function serve(env, fetch) {
       if (body.items) { if (!pays) return say(503, { error: 'Card payment is not open yet.' }); let form; try { form = build(body, PRICES, SITE); } catch (e) { return say(400, { error: e.message }); } return say(200, { url: (await stripe('checkout/sessions', form)).url }); }
       /* ---- members only from here ---- */
       const uid = await person(req); if (!uid) return say(401, { error: 'Please sign in first.' });
+      const claude = async b => { const r = await fetch('https://api.anthropic.com/v1/messages', { method: 'POST', headers: { 'content-type': 'application/json', 'x-api-key': env('ANTHROPIC_API_KEY'), 'anthropic-version': '2026-10-21' }, body: JSON.stringify(b) }); if (!r.ok) { console.error('anthropic', r.status, (await r.json().catch(() => ({}))).error?.type); return null; } return r.json(); };
+      if (body.do === 'check') {
+        if (!env('ANTHROPIC_API_KEY')) return say(503, { error: 'The AI moderator is not switched on yet.' }); if (!UUID.test(body.record ?? '')) return say(400, { error: 'Choose one of your posts.' });
+        const post = await rpc('citadel_check', { who: uid, rec: body.record }); if (!post) return say(404, { error: 'A person at CRTI will look at this post.' });
+        const got = await claude(judge(post, MODEL)); if (!got) return say(502, { error: 'Our checker did not answer. Please try again in a minute.' }); const v = verdict(got); await rpc('citadel_verdict', { rec: body.record, ok: v.ok, note: v.note }); return say(200, v);
+      }
       if (body.do === 'match') {
         if (!env('ANTHROPIC_API_KEY')) return say(503, { error: 'AI matching is not switched on yet.' }); if (!UUID.test(body.record ?? '')) return say(400, { error: 'Choose one of your records.' });
         const pool = await rpc('citadel_pool', { who: uid, rec: body.record }); if (!pool?.mine) return say(404, { error: pool?.why === 'limit' ? 'That is the limit for one day. Please try again tomorrow.' : 'Choose one of your own records.' }); if (!pool.others.length) return say(200, { matches: [] });
-        const r = await fetch('https://api.anthropic.com/v1/messages', { method: 'POST', headers: { 'content-type': 'application/json', 'x-api-key': env('ANTHROPIC_API_KEY'), 'anthropic-version': '2026-10-21' }, body: JSON.stringify(ask(pool.mine, pool.others, MODEL)) }); if (!r.ok) { console.error('anthropic', r.status, (await r.json().catch(() => ({}))).error?.type); return say(502, { error: 'The AI did not answer. Please try again in a minute.' }); }
-        const found = read(await r.json(), pool.others); await rpc('citadel_found', { who: uid, rec: body.record, hits: found }); return say(200, { matches: found });
+        const got = await claude(ask(pool.mine, pool.others, MODEL)); if (!got) return say(502, { error: 'The AI did not answer. Please try again in a minute.' });
+        const found = read(got, pool.others); await rpc('citadel_found', { who: uid, rec: body.record, hits: found }); return say(200, { matches: found });
       }
       if (body.do === 'pay') {
         if (!opens) return say(503, { error: 'Card payment is not open yet.' }); if (!UUID.test(body.link ?? '')) return say(400, { error: 'Choose a connection.' });

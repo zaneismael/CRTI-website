@@ -10,7 +10,8 @@ const SELL = C ? C.NICHES.filter(n => n.sell) : [];
 const FISH = [['Water', 25.1, .2, 1, ' °C'], ['pH', 8.1, .02, 2, ''], ['Salinity', 35, .1, 1, ' ppt']], REPT = [['Warm end', 31.2, .4, 1, ' °C'], ['Cool end', 24.6, .3, 1, ' °C'], ['Humidity', 62, 2, 0, '%']], MORE = { horse: [['Stride', 96, 3, 0, ' a minute'], ['Skin', 33.4, .2, 1, ' °C']], bird: [['Visits', 14, 1, 0, '']], pet: [['Steps', 6240, 40, 0, '']], solar: [['Best panel', 402, 6, 0, ' W'], ['Weakest panel', 371, 6, 0, ' W']], dive: [['Depth', 12.1, .6, 1, ' m']], pharm: [['Hours in range', 24, 0, 0, '']], chem: [['Bench', 22.4, .2, 1, ' °C']], math: [['Length', .8, 0, 2, ' m']], cult: [['Hours in', 24, 0, 0, ' h']] };
 function source(id) {
   const n = SELL.find(x => x.id === id), D = C.devices(id), T = C.tools(id), h = T.find(x => !x.soft), p = T.find(x => x.soft);
-  if (D.length) return { name: D[0].name, soft: false, sig: id === 'dive' ? [n.live, ...MORE.dive] : /marsh|scout/.test(D[0].id) ? REPT : id === 'breed' ? [n.live, ['pH', 7.2, .02, 2, ''], ['Humidity', 78, 2, 0, '%']] : FISH };
+  if (D.length) { const std = D.findIndex(d => d.id === 'standard'); if (std > 0) D.unshift(...D.splice(std, 1)); } /* Nano reads no pH or salinity, so where both fit, show Standard */
+  if (D.length) return { name: D[0].name, soft: false, sig: id === 'dive' ? [n.live, ...MORE.dive] : /marsh|scout/.test(D[0].id) ? REPT : id === 'breed' ? [n.live, ['pH', 7.2, .02, 2, ''], ['Humidity', 78, 2, 0, '%']] : D[0].id === 'nano' ? FISH.slice(0, 1) : FISH };
   if (h) return { name: h.name, soft: false, sig: h.w ? h.w[0] : [n.live, ...(MORE[id] || [])] };
   return { name: p ? p.name : 'your own notes', soft: true, sig: [] };
 }
