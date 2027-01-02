@@ -283,6 +283,19 @@ begin
   if not found then raise exception 'not found'; end if;
 end $$;
 
+-- the chat in the REMORA and DRACO apps: 40 messages a person a day. Only the count is kept, never the words
+create table if not exists public.crti_chats (uid uuid not null references auth.users on delete cascade, day date not null default current_date, n int not null default 0, primary key (uid, day));
+create or replace function public.crti_chat(who uuid) returns int language plpgsql security definer set search_path = '' as $$
+declare k int; begin
+  delete from public.crti_chats c where c.uid = who and c.day < current_date - 7;
+  insert into public.crti_chats as c (uid, n) values (who, 1) on conflict (uid, day) do update set n = c.n + 1 where c.n < 40 returning c.n into k;
+  return case when k is null then -1 else 40 - k end;
+end $$;
+alter table public.crti_chats enable row level security;
+revoke all on public.crti_chats from public, anon, authenticated;
+revoke execute on function public.crti_chat(uuid) from public, anon, authenticated;
+grant execute on function public.crti_chat(uuid) to service_role;
+
 -- who may do what
 alter table public.citadel_members enable row level security;
 alter table public.citadel_records enable row level security;
